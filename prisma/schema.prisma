@@ -13,7 +13,8 @@ model Accessory {
   visible_name      String        @db.VarChar(40)
   price             Int
   description       String?       @db.VarChar(500)
-  compatibilities   Compatibility[]?
+  compatibilities   Compatibility[]
+  quotationItems    QuotationItem[]
 }
 
 model Machine {
@@ -24,7 +25,7 @@ model Machine {
   description       String?       @db.VarChar(500)
   machine_brand     MachineBrand  @relation(fields: [machine_brand_id], references: [id])
   machine_brand_id  Int
-  compatibilities   Compatibility[]?
+  compatibilities   Compatibility[]
   weight            Float?        @db.Float
   width             Float?        @db.Float
   height            Float?        @db.Float
@@ -33,12 +34,13 @@ model Machine {
   width_box         Float?        @db.Float
   height_box        Float?        @db.Float
   length_box        Float?        @db.Float
+  quotationItems    QuotationItem[]
 }
 
 model MachineBrand {
   id                Int           @id @default(autoincrement())
   name              String        @db.VarChar(40) @unique
-  machines          Machine[]?
+  machines          Machine[]
 }
 
 model Compatibility {
@@ -56,12 +58,13 @@ model Program {
   description       String?       @db.VarChar(500)
   program_brand     ProgramBrand  @relation(fields: [program_brand_id], references: [id])
   program_brand_id  Int
+  quotationItems    QuotationItem[]
 }
 
 model ProgramBrand {
   id                Int           @id @default(autoincrement())
   name              String        @db.VarChar(40) @unique
-  programs          Program[]?
+  programs          Program[]
 }
 
 model Quotation {
@@ -72,7 +75,8 @@ model Quotation {
   quotation_items   QuotationItem[]
   customer          Customer      @relation(fields: [customer_id], references: [id])
   customer_id       Int
-  created_at        DateTime      @db.TimeStamp @default(now())
+  created_at        DateTime      @default(now())
+  quotationFile     QuotationFile?
 }
 
 model QuotationItem {
@@ -94,7 +98,7 @@ model QuotationFile {
   id                Int           @id @default(autoincrement())
   name              String        @db.VarChar(255) @unique
   quotation         Quotation     @relation(fields: [quotation_number], references: [number])
-  quotation_number  Int
+  quotation_number  Int           @unique
 }
 
 model Customer {
@@ -107,7 +111,7 @@ model Customer {
   province          String?       @db.VarChar(40)
   company           String?       @db.VarChar(40)
   other             String?       @db.VarChar(255)
-  quotations        Quotation[]?
+  quotations        Quotation[]
 }
 
 model User {
@@ -116,25 +120,28 @@ model User {
   surname           String?       @db.VarChar(40)
   username          String        @db.VarChar(40) @unique
   password          String        @db.VarChar(40)
-  role              Role          @relation(fields: [role_id], references: [id])
-  role_id           Int
+  role              Role?         @relation(fields: [role_id], references: [id])
+  role_id           Int           @unique
 }
 
 model Role {
   id                Int           @id @default(autoincrement())
   name              String        @db.VarChar(40) @unique
+  user              User?
+  permission        Permission?
 }
 
 model AppFunction {
   id                Int           @id @default(autoincrement())
   name              String        @db.VarChar(40) @unique
+  permission        Permission?
 }
 
 model Permission {
   id                Int           @id @default(autoincrement())
   level             String        @db.VarChar(40) @unique
   role              Role          @relation(fields: [role_id], references: [id])
-  role_id           Int
-  app_function      AppFunction   @relation(fields: [app_function_id], references: [id])
-  app_function_id   Int
+  role_id           Int           @unique
+  app_function      AppFunction?  @relation(fields: [app_function_id], references: [id])
+  app_function_id   Int           @unique
 }
