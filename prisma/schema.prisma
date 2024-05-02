@@ -1,14 +1,140 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
+}
+
+model Accessory {
+  id                Int           @id @default(autoincrement())
+  model             String        @db.VarChar(40) @unique
+  visible_name      String        @db.VarChar(40)
+  price             Int
+  description       String?       @db.VarChar(500)
+  compatibilities   Compatibility[]?
+}
+
+model Machine {
+  id                Int           @id @default(autoincrement())
+  model             String        @db.VarChar(40) @unique
+  visible_name      String        @db.VarChar(40)
+  price             Int
+  description       String?       @db.VarChar(500)
+  machine_brand     MachineBrand  @relation(fields: [machine_brand_id], references: [id])
+  machine_brand_id  Int
+  compatibilities   Compatibility[]?
+  weight            Float?        @db.Float
+  width             Float?        @db.Float
+  height            Float?        @db.Float
+  length            Float?        @db.Float
+  weight_box        Float?        @db.Float
+  width_box         Float?        @db.Float
+  height_box        Float?        @db.Float
+  length_box        Float?        @db.Float
+}
+
+model MachineBrand {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(40) @unique
+  machines          Machine[]?
+}
+
+model Compatibility {
+  id                Int           @id @default(autoincrement())
+  machine           Machine       @relation(fields: [machine_id], references: [id])
+  machine_id        Int
+  accessory         Accessory     @relation(fields: [accessory_id], references: [id])
+  accessory_id      Int
+}
+
+model Program {
+  id                Int @id       @default(autoincrement())
+  model             String        @db.VarChar(40)
+  visible_name      String        @db.VarChar(40)
+  description       String?       @db.VarChar(500)
+  program_brand     ProgramBrand  @relation(fields: [program_brand_id], references: [id])
+  program_brand_id  Int
+}
+
+model ProgramBrand {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(40) @unique
+  programs          Program[]?
+}
+
+model Quotation {
+  id                Int           @id @default(autoincrement())
+  number            Int           @unique
+  install_price     Int?
+  trainig_price     Int?
+  quotation_items   QuotationItem[]
+  customer          Customer      @relation(fields: [customer_id], references: [id])
+  customer_id       Int
+  created_at        DateTime      @db.TimeStamp @default(now())
+}
+
+model QuotationItem {
+  id                Int           @id @default(autoincrement())
+  quotation         Quotation     @relation(fields: [quotation_number], references: [number])
+  quotation_number  Int
+  machine           Machine?      @relation(fields: [machine_id], references: [id])
+  machine_id        Int?
+  accessory         Accessory?    @relation(fields: [accessory_id], references: [id])
+  accessory_id      Int?
+  program           Program?      @relation(fields: [program_id], references: [id])
+  program_id        Int?
+  quantity          Int
+  price             Int
+  discount          Int?
+}
+
+model QuotationFile {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(255) @unique
+  quotation         Quotation     @relation(fields: [quotation_number], references: [number])
+  quotation_number  Int
+}
+
+model Customer {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(40)
+  surname           String?       @db.VarChar(40)
+  phone             String?       @db.VarChar(255)
+  email             String        @db.VarChar(255) @unique
+  municipality      String?       @db.VarChar(40)
+  province          String?       @db.VarChar(40)
+  company           String?       @db.VarChar(40)
+  other             String?       @db.VarChar(255)
+  quotations        Quotation[]?
+}
+
+model User {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(40)
+  surname           String?       @db.VarChar(40)
+  username          String        @db.VarChar(40) @unique
+  password          String        @db.VarChar(40)
+  role              Role          @relation(fields: [role_id], references: [id])
+  role_id           Int
+}
+
+model Role {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(40) @unique
+}
+
+model AppFunction {
+  id                Int           @id @default(autoincrement())
+  name              String        @db.VarChar(40) @unique
+}
+
+model Permission {
+  id                Int           @id @default(autoincrement())
+  level             String        @db.VarChar(40) @unique
+  role              Role          @relation(fields: [role_id], references: [id])
+  role_id           Int
+  app_function      AppFunction   @relation(fields: [app_function_id], references: [id])
+  app_function_id   Int
 }
