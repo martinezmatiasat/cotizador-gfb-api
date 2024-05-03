@@ -69,7 +69,7 @@ model ProgramBrand {
 
 model Quotation {
   id                Int           @id @default(autoincrement())
-  number            Int           @unique
+  number            Int           @db.UnsignedInt @unique
   install_price     Int?
   trainig_price     Int?
   quotation_items   QuotationItem[]
@@ -82,7 +82,7 @@ model Quotation {
 model QuotationItem {
   id                Int           @id @default(autoincrement())
   quotation         Quotation     @relation(fields: [quotation_number], references: [number])
-  quotation_number  Int
+  quotation_number  Int           @db.UnsignedInt
   machine           Machine?      @relation(fields: [machine_id], references: [id])
   machine_id        Int?
   accessory         Accessory?    @relation(fields: [accessory_id], references: [id])
@@ -96,17 +96,17 @@ model QuotationItem {
 
 model QuotationFile {
   id                Int           @id @default(autoincrement())
-  name              String        @db.VarChar(255) @unique
+  name              String        @db.VarChar(255)
   quotation         Quotation     @relation(fields: [quotation_number], references: [number])
-  quotation_number  Int           @unique
+  quotation_number  Int           @unique @db.UnsignedInt
 }
 
 model Customer {
   id                Int           @id @default(autoincrement())
   name              String        @db.VarChar(40)
   surname           String?       @db.VarChar(40)
-  phone             String?       @db.VarChar(255)
-  email             String        @db.VarChar(255) @unique
+  phone             String?       @db.VarChar(40)
+  email             String        @db.VarChar(40) @unique
   municipality      String?       @db.VarChar(40)
   province          String?       @db.VarChar(40)
   company           String?       @db.VarChar(40)

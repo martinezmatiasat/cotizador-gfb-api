@@ -72,7 +72,7 @@ CREATE TABLE `ProgramBrand` (
 -- CreateTable
 CREATE TABLE `Quotation` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `number` INTEGER NOT NULL,
+    `number` INTEGER UNSIGNED NOT NULL,
     `install_price` INTEGER NULL,
     `trainig_price` INTEGER NULL,
     `customer_id` INTEGER NOT NULL,
@@ -85,7 +85,7 @@ CREATE TABLE `Quotation` (
 -- CreateTable
 CREATE TABLE `QuotationItem` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `quotation_number` INTEGER NOT NULL,
+    `quotation_number` INTEGER UNSIGNED NOT NULL,
     `machine_id` INTEGER NULL,
     `accessory_id` INTEGER NULL,
     `program_id` INTEGER NULL,
@@ -100,9 +100,8 @@ CREATE TABLE `QuotationItem` (
 CREATE TABLE `QuotationFile` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(255) NOT NULL,
-    `quotation_number` INTEGER NOT NULL,
+    `quotation_number` INTEGER UNSIGNED NOT NULL,
 
-    UNIQUE INDEX `QuotationFile_name_key`(`name`),
     UNIQUE INDEX `QuotationFile_quotation_number_key`(`quotation_number`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -112,8 +111,8 @@ CREATE TABLE `Customer` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(40) NOT NULL,
     `surname` VARCHAR(40) NULL,
-    `phone` VARCHAR(255) NULL,
-    `email` VARCHAR(255) NOT NULL,
+    `phone` VARCHAR(40) NULL,
+    `email` VARCHAR(40) NOT NULL,
     `municipality` VARCHAR(40) NULL,
     `province` VARCHAR(40) NULL,
     `company` VARCHAR(40) NULL,
