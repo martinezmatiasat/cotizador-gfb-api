@@ -1,7 +1,8 @@
-const { Router } = require('express')
-const { PrismaClient } = require('@prisma/client')
-const router = Router()
-const prisma = new PrismaClient()
+const { Router }        = require('express')
+const { PrismaClient }  = require('@prisma/client')
+const router            = Router()
+const prisma            = new PrismaClient()
+const accessory         = prisma.accessory
 
 // Get
 router.get('/get', (req, res) => {
@@ -10,9 +11,8 @@ router.get('/get', (req, res) => {
 
 // Post
 router.post('/create', async(req, res) => {
-   const params = req.fields
-   /* const { name, visibleName, price, description } = req.body
-   const result = await prisma.post.create({
+   const { name, visibleName, price, description } = req.fields
+   const result = await accessory.create({
       data: {
          name,
          visibleName,
@@ -20,9 +20,7 @@ router.post('/create', async(req, res) => {
          description
       }
    })
-   res.json(result) */
-   res.send(params)
-   //res.send('crear accesorios')
+   res.send(result)
 })
 
 // Put
