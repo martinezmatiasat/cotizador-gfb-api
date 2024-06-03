@@ -1,5 +1,8 @@
-const { Router } = require('express')
-const router = Router()
+const { Router }        = require('express')
+const { PrismaClient }  = require('@prisma/client')
+const router            = Router()
+const prisma            = new PrismaClient()
+const customer          = prisma.customer
 
 // Get
 router.get('/get', (req, res) => {
@@ -8,7 +11,14 @@ router.get('/get', (req, res) => {
 
 // Post
 router.post('/create', async(req, res) => {
-   res.send('crear clientes')
+   //res.send('crear clientes')
+   const { name, surname, phone, email, municipality, province, company, other } = req.fields
+   const result = await customer.create({
+      data: {
+         name, surname, phone, email, municipality, province, company, other
+      }
+   })
+   res.send(result)
 })
 
 // Put

@@ -1,8 +1,8 @@
-const { Router } = require('express')
-const { PrismaClient } = require('@prisma/client')
-const router = Router()
-const prisma = new PrismaClient()
-const appFunction = prisma.appFunction
+const { Router }        = require('express')
+const { PrismaClient }  = require('@prisma/client')
+const router            = Router()
+const prisma            = new PrismaClient()
+const appFunction       = prisma.appFunction
 
 // Get
 router.get('/get', (req, res) => {
@@ -14,12 +14,10 @@ router.post('/create', async(req, res) => {
    const { name, permission } = req.fields
    const result = await appFunction.create({
       data: {
-         name,
-         permission
+         name, permission
       }
    })
    res.send(result)
-   //res.send('crear funciones de la app')
 })
 
 // Put

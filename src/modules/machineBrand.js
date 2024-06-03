@@ -5,8 +5,14 @@ const prisma = new PrismaClient()
 const machineBrand = prisma.machineBrand
 
 // Get
-router.get('/get', (req, res) => {
-   res.send('obtener marcas de maquinas')
+router.get('/get', async (req, res) => {
+   try {
+      const machineBrands = await machineBrand.findMany()
+      console.log(machineBrands)
+      res.send(machineBrands)
+   } catch (error) {
+      res.status(500).json({ error: 'Error al obtener las marcas de máquinas' })
+   }
 })
 
 // Post

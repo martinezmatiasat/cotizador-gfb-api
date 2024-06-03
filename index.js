@@ -1,5 +1,5 @@
 const express           = require('express')
-const formidable        = require('express-formidable')
+const cors              = require('cors')
 const accessory         = require('./src/modules/accessory')
 const appFunction       = require('./src/modules/appFunction')
 const compatibility     = require('./src/modules/compatibility')
@@ -18,9 +18,7 @@ const app               = express()
 const path              = '/api'
 const port              = 3000
 
-// Middleware para manejar datos de formulario multipart/form-data (archivos adjuntos)
-app.use(formidable())
-
+app.use(cors())
 app.use(`${path}/accessory`,     accessory)
 app.use(`${path}/app-function`,  appFunction)
 app.use(`${path}/compatibility`, compatibility)
