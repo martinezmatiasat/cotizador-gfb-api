@@ -11,7 +11,7 @@ router.get('/get', async (req, res) => {
       console.log(machineBrands)
       res.send(machineBrands)
    } catch (error) {
-      res.status(500).json({ error: 'Error al obtener las marcas de máquinas' })
+      res.status(500).json({ error: error })
    }
 })
 

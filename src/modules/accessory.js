@@ -18,7 +18,7 @@ router.post('/create', upload.single('file'), async (req, res) => {
       const { model, visibleName, price, description } = req.body
       const file = req.file
 
-      console.log('Datos recibidos:', { model, visibleName, price, description, file })
+      /* console.log('Datos recibidos:', { model, visibleName, price, description, file }) */
 
       // Crear accesorio
       const savedAccessory = await accessory.create({
