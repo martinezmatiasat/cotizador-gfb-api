@@ -11,7 +11,6 @@ router.get('/get', (req, res) => {
 
 // Post
 router.post('/create', async(req, res) => {
-   //res.send('crear cotizaciones')
    const { number, installPrice, trainingPrice, customerId } = req.fields
    const result = await quotation.create({
       data: {

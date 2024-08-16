@@ -1,10 +1,12 @@
 /*
   Warnings:
 
-  - Added the required column `price` to the `Program` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `url` to the `QuotationFile` table without a default value. This is not possible if the table is not empty.
+  - Made the column `sold` on table `quotation` required. This step will fail if there are existing NULL values in that column.
 
 */
+-- DropIndex
+DROP INDEX `Accessory_accessory_brand_id_fkey` ON `accessory`;
+
 -- DropIndex
 DROP INDEX `Compatibility_accessory_id_fkey` ON `compatibility`;
 
@@ -33,28 +35,13 @@ DROP INDEX `QuotationItem_program_id_fkey` ON `quotationitem`;
 DROP INDEX `QuotationItem_quotation_number_fkey` ON `quotationitem`;
 
 -- AlterTable
-ALTER TABLE `program` ADD COLUMN `price` INTEGER NOT NULL;
-
--- AlterTable
-ALTER TABLE `quotationfile` ADD COLUMN `url` VARCHAR(255) NOT NULL;
-
--- CreateTable
-CREATE TABLE `ProductImage` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `name` VARCHAR(255) NOT NULL,
-    `url` VARCHAR(255) NOT NULL,
-    `machine_id` INTEGER NULL,
-    `accessory_id` INTEGER NULL,
-    `program_id` INTEGER NULL,
-
-    UNIQUE INDEX `ProductImage_machine_id_key`(`machine_id`),
-    UNIQUE INDEX `ProductImage_accessory_id_key`(`accessory_id`),
-    UNIQUE INDEX `ProductImage_program_id_key`(`program_id`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `quotation` MODIFY `sold` BOOLEAN NOT NULL DEFAULT false;
 
 -- AddForeignKey
 ALTER TABLE `Machine` ADD CONSTRAINT `Machine_machine_brand_id_fkey` FOREIGN KEY (`machine_brand_id`) REFERENCES `MachineBrand`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Accessory` ADD CONSTRAINT `Accessory_accessory_brand_id_fkey` FOREIGN KEY (`accessory_brand_id`) REFERENCES `AccessoryBrand`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Compatibility` ADD CONSTRAINT `Compatibility_machine_id_fkey` FOREIGN KEY (`machine_id`) REFERENCES `Machine`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

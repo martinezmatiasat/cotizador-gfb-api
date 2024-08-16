@@ -7,22 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Accessory {
-  id              Int             @id @default(autoincrement())
-  model           String          @unique @db.VarChar(40)
-  visible_name    String          @db.VarChar(40)
-  price           Int
-  description     String?         @db.VarChar(500)
-  compatibilities Compatibility[]
-  quotationItems  QuotationItem[]
-  productImage    ProductImage?
-}
-
 model Machine {
   id               Int             @id @default(autoincrement())
   model            String          @unique @db.VarChar(40)
   visible_name     String          @db.VarChar(40)
   price            Int
+  stock            Int
   description      String?         @db.VarChar(500)
   machine_brand    MachineBrand    @relation(fields: [machine_brand_id], references: [id])
   machine_brand_id Int
@@ -45,6 +35,26 @@ model MachineBrand {
   machines Machine[]
 }
 
+model Accessory {
+  id              Int             @id @default(autoincrement())
+  model           String          @unique @db.VarChar(40)
+  visible_name    String          @db.VarChar(40)
+  price           Int
+  stock           Int
+  description     String?         @db.VarChar(500)
+  accessory_brand AccessoryBrand    @relation(fields: [accessory_brand_id], references: [id])
+  accessory_brand_id Int
+  compatibilities Compatibility[]
+  quotationItems  QuotationItem[]
+  productImage    ProductImage?
+}
+
+model AccessoryBrand {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique @db.VarChar(40)
+  accessories Accessory[]
+}
+
 model Compatibility {
   id           Int       @id @default(autoincrement())
   machine      Machine   @relation(fields: [machine_id], references: [id])
@@ -55,9 +65,10 @@ model Compatibility {
 
 model Program {
   id               Int             @id @default(autoincrement())
-  model            String          @db.VarChar(40)
+  name             String          @unique @db.VarChar(40)
   visible_name     String          @db.VarChar(40)
   price            Int
+  stock            Int
   description      String?         @db.VarChar(500)
   program_brand    ProgramBrand    @relation(fields: [program_brand_id], references: [id])
   program_brand_id Int
@@ -76,6 +87,7 @@ model Quotation {
   number          Int             @unique @db.UnsignedInt
   install_price   Int?
   trainig_price   Int?
+  sold            Boolean         @default(false)
   quotation_items QuotationItem[]
   customer        Customer        @relation(fields: [customer_id], references: [id])
   customer_id     Int
@@ -95,7 +107,7 @@ model QuotationItem {
   program_id       Int?
   quantity         Int
   price            Int
-  discount         Int?
+  discount         String?     @db.VarChar(40)
 }
 
 model QuotationFile {
@@ -123,10 +135,20 @@ model User {
   id       Int     @id @default(autoincrement())
   name     String  @db.VarChar(40)
   surname  String? @db.VarChar(40)
+  phone        String?     @db.VarChar(40)
+  email        String      @unique @db.VarChar(40)
   username String  @unique @db.VarChar(40)
   password String  @db.VarChar(40)
   role     Role?   @relation(fields: [role_id], references: [id])
   role_id  Int     @unique
+}
+
+model Dealer {
+  id       Int     @id @default(autoincrement())
+  name     String  @db.VarChar(40)
+  surname  String? @db.VarChar(40)
+  phone        String?     @db.VarChar(40)
+  email        String      @unique @db.VarChar(40)
 }
 
 model Role {

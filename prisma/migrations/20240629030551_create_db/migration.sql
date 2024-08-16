@@ -1,21 +1,10 @@
 -- CreateTable
-CREATE TABLE `Accessory` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `model` VARCHAR(40) NOT NULL,
-    `visible_name` VARCHAR(40) NOT NULL,
-    `price` INTEGER NOT NULL,
-    `description` VARCHAR(500) NULL,
-
-    UNIQUE INDEX `Accessory_model_key`(`model`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
 CREATE TABLE `Machine` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `model` VARCHAR(40) NOT NULL,
     `visible_name` VARCHAR(40) NOT NULL,
     `price` INTEGER NOT NULL,
+    `stock` INTEGER NOT NULL,
     `description` VARCHAR(500) NULL,
     `machine_brand_id` INTEGER NOT NULL,
     `weight` FLOAT NULL,
@@ -41,6 +30,29 @@ CREATE TABLE `MachineBrand` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `Accessory` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `model` VARCHAR(40) NOT NULL,
+    `visible_name` VARCHAR(40) NOT NULL,
+    `price` INTEGER NOT NULL,
+    `stock` INTEGER NOT NULL,
+    `description` VARCHAR(500) NULL,
+    `accessory_brand_id` INTEGER NOT NULL,
+
+    UNIQUE INDEX `Accessory_model_key`(`model`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `AccessoryBrand` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(40) NOT NULL,
+
+    UNIQUE INDEX `AccessoryBrand_name_key`(`name`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Compatibility` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `machine_id` INTEGER NOT NULL,
@@ -52,11 +64,14 @@ CREATE TABLE `Compatibility` (
 -- CreateTable
 CREATE TABLE `Program` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `model` VARCHAR(40) NOT NULL,
+    `name` VARCHAR(40) NOT NULL,
     `visible_name` VARCHAR(40) NOT NULL,
+    `price` INTEGER NOT NULL,
+    `stock` INTEGER NOT NULL,
     `description` VARCHAR(500) NULL,
     `program_brand_id` INTEGER NOT NULL,
 
+    UNIQUE INDEX `Program_name_key`(`name`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -75,6 +90,7 @@ CREATE TABLE `Quotation` (
     `number` INTEGER UNSIGNED NOT NULL,
     `install_price` INTEGER NULL,
     `trainig_price` INTEGER NULL,
+    `sold` INTEGER NULL,
     `customer_id` INTEGER NOT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
@@ -91,7 +107,7 @@ CREATE TABLE `QuotationItem` (
     `program_id` INTEGER NULL,
     `quantity` INTEGER NOT NULL,
     `price` INTEGER NOT NULL,
-    `discount` INTEGER NULL,
+    `discount` VARCHAR(40) NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -100,6 +116,7 @@ CREATE TABLE `QuotationItem` (
 CREATE TABLE `QuotationFile` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(255) NOT NULL,
+    `url` VARCHAR(255) NOT NULL,
     `quotation_number` INTEGER UNSIGNED NOT NULL,
 
     UNIQUE INDEX `QuotationFile_quotation_number_key`(`quotation_number`),
@@ -127,12 +144,27 @@ CREATE TABLE `User` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(40) NOT NULL,
     `surname` VARCHAR(40) NULL,
+    `phone` VARCHAR(40) NULL,
+    `email` VARCHAR(40) NOT NULL,
     `username` VARCHAR(40) NOT NULL,
     `password` VARCHAR(40) NOT NULL,
     `role_id` INTEGER NOT NULL,
 
+    UNIQUE INDEX `User_email_key`(`email`),
     UNIQUE INDEX `User_username_key`(`username`),
     UNIQUE INDEX `User_role_id_key`(`role_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Dealer` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(40) NOT NULL,
+    `surname` VARCHAR(40) NULL,
+    `phone` VARCHAR(40) NULL,
+    `email` VARCHAR(40) NOT NULL,
+
+    UNIQUE INDEX `Dealer_email_key`(`email`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -167,8 +199,26 @@ CREATE TABLE `Permission` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- CreateTable
+CREATE TABLE `ProductImage` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `url` VARCHAR(255) NOT NULL,
+    `machine_id` INTEGER NULL,
+    `accessory_id` INTEGER NULL,
+    `program_id` INTEGER NULL,
+
+    UNIQUE INDEX `ProductImage_machine_id_key`(`machine_id`),
+    UNIQUE INDEX `ProductImage_accessory_id_key`(`accessory_id`),
+    UNIQUE INDEX `ProductImage_program_id_key`(`program_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- AddForeignKey
 ALTER TABLE `Machine` ADD CONSTRAINT `Machine_machine_brand_id_fkey` FOREIGN KEY (`machine_brand_id`) REFERENCES `MachineBrand`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Accessory` ADD CONSTRAINT `Accessory_accessory_brand_id_fkey` FOREIGN KEY (`accessory_brand_id`) REFERENCES `AccessoryBrand`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Compatibility` ADD CONSTRAINT `Compatibility_machine_id_fkey` FOREIGN KEY (`machine_id`) REFERENCES `Machine`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -205,3 +255,12 @@ ALTER TABLE `Permission` ADD CONSTRAINT `Permission_role_id_fkey` FOREIGN KEY (`
 
 -- AddForeignKey
 ALTER TABLE `Permission` ADD CONSTRAINT `Permission_app_function_id_fkey` FOREIGN KEY (`app_function_id`) REFERENCES `AppFunction`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ProductImage` ADD CONSTRAINT `ProductImage_machine_id_fkey` FOREIGN KEY (`machine_id`) REFERENCES `Machine`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ProductImage` ADD CONSTRAINT `ProductImage_accessory_id_fkey` FOREIGN KEY (`accessory_id`) REFERENCES `Accessory`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ProductImage` ADD CONSTRAINT `ProductImage_program_id_fkey` FOREIGN KEY (`program_id`) REFERENCES `Program`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;

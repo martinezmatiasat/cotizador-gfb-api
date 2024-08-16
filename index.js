@@ -1,6 +1,7 @@
 const express           = require('express')
 const cors              = require('cors')
 const accessory         = require('./src/modules/accessory')
+const accessoryBrand    = require('./src/modules/accessoryBrand')
 const appFunction       = require('./src/modules/appFunction')
 const compatibility     = require('./src/modules/compatibility')
 const customer          = require('./src/modules/customer')
@@ -19,7 +20,10 @@ const path              = '/api'
 const port              = 3000
 
 app.use(cors())
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
 app.use(`${path}/accessory`,     accessory)
+app.use(`${path}/accessory-brand`,accessoryBrand)
 app.use(`${path}/app-function`,  appFunction)
 app.use(`${path}/compatibility`, compatibility)
 app.use(`${path}/customer`,      customer)
