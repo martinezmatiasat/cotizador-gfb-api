@@ -5,8 +5,14 @@ const prisma            = new PrismaClient()
 const customer          = prisma.customer
 
 // Get
-router.get('/get', (req, res) => {
-   res.send('obtener clientes')
+router.get('/get', async(req, res) => {
+   /* res.send('obtener clientes') */
+   try {
+      const customers = await customers.findMany()
+      res.json(customers)
+   } catch (error) {
+      res.status(500).json({ error: error })
+   }
 })
 
 // Post

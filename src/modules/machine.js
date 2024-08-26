@@ -1,7 +1,6 @@
 const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
-
 const router = Router()
 const prisma = new PrismaClient()
 const machine = prisma.machine
