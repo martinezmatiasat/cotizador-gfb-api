@@ -1,23 +1,33 @@
-const { Router }        = require('express')
-const { PrismaClient }  = require('@prisma/client')
-const router            = Router()
-const prisma            = new PrismaClient()
-const quotation         = prisma.quotation
+const { Router } = require('express')
+const { PrismaClient } = require('@prisma/client')
+const router = Router()
+const { handleError } = require('../helpers')
+const prisma = new PrismaClient()
+const quotation = prisma.quotation
 
 // Get
-router.get('/get', (req, res) => {
-   res.send('obtener cotizaciones')
+router.get('/get', async (req, res) => {
+   try {
+      const quotations = await quotation.findMany()
+      res.json(quotations)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Post
-router.post('/create', async(req, res) => {
-   const { number, installPrice, trainingPrice, customerId } = req.fields
-   const result = await quotation.create({
-      data: {
-         number, installPrice, trainingPrice, customerId
-      }
-   })
-   res.send(result)
+router.post('/create', async (req, res) => {
+   try {
+      const { number, installPrice, trainingPrice, customerId } = req.body
+      const createdQuotation = await quotation.create({
+         data: {
+            number, installPrice, trainingPrice, customerId
+         }
+      })
+      res.json(createdQuotation)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Put
@@ -26,8 +36,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar cotizaciones')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedQuotation = await quotation.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedQuotation)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router

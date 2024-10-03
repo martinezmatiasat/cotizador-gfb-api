@@ -9,9 +9,9 @@ const machineBrand = prisma.machineBrand
 router.get('/get', async (req, res) => {
    try {
       const machineBrands = await machineBrand.findMany()
-      res.send(machineBrands)
+      res.json(machineBrands)
    } catch (error) {
-      res.status(500).json({ error: error })
+      handleError(error, res)
    }
 })
 
@@ -23,8 +23,7 @@ router.get('/get-by-name', async (req, res) => {
       })
       res.json(machineBrand)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error checking name' })
+      handleError(error, res)
    }
 })
 
@@ -37,10 +36,9 @@ router.post('/create', upload.none(), async(req, res) => {
             name: name.toUpperCase().replace(/\s/g, '')
          }
       })
-      res.json({ machineBrand: savedMachineBrand })
+      res.json(savedMachineBrand)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error creating machine brand' })
+      handleError(error, res)
    }
 })
 
@@ -50,8 +48,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar marcas de maquinas')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedMachineBrand = await machineBrand.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedMachineBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router

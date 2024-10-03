@@ -1,8 +1,8 @@
 const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
-
 const router = Router()
+const { handleError } = require('../helpers')
 const prisma = new PrismaClient()
 const accessoryBrand = prisma.accessoryBrand
 
@@ -10,9 +10,9 @@ const accessoryBrand = prisma.accessoryBrand
 router.get('/get', async (req, res) => {
    try {
       const accessoryBrands = await accessoryBrand.findMany()
-      res.send(accessoryBrands)
+      res.json(accessoryBrands)
    } catch (error) {
-      res.status(500).json({ error: error })
+      handleError(error, res)
    }
 })
 
@@ -24,8 +24,7 @@ router.get('/get-by-name', async (req, res) => {
       })
       res.json(accessoryBrand)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error checking name' })
+      handleError(error, res)
    }
 })
 
@@ -40,8 +39,7 @@ router.post('/create', upload.none(), async(req, res) => {
       })
       res.json({ accessoryBrand: savedAccessoryBrand })
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error creating machine brand' })
+      handleError(error, res)
    }
 })
 

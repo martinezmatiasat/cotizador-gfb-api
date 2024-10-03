@@ -1,11 +1,11 @@
 const { Router }        = require('express')
 const { PrismaClient }  = require('@prisma/client')
-const upload = require('../../multer-config')
-
+const upload            = require('../../multer-config')
 const router            = Router()
+const { handleError }   = require('../helpers')
 const prisma            = new PrismaClient()
 const program           = prisma.program
-const productImage = prisma.productImage
+const productImage      = prisma.productImage
 
 // Get
 router.get('/get', async (req, res) => {
@@ -15,9 +15,22 @@ router.get('/get', async (req, res) => {
             program_brand: true
          },
       })
-      res.send(programs)
+      res.json(programs)
    } catch (error) {
-      res.status(500).json({ error: error })
+      handleError(error, res)
+   }
+})
+
+router.get('/get-by-id', async (req, res) => {
+   try {
+      const { id } = req.query
+      const program = await prisma.program.findUnique({
+         where: { id: parseInt(id) },
+         include: { productImage: true }
+      })
+      res.json(program)
+   } catch (error) {
+      handleError(error, res)
    }
 })
 
@@ -29,8 +42,7 @@ router.get('/get-by-name', async (req, res) => {
       })
       res.json(program)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error checking name' })
+      handleError(error, res)
    }
 })
 
@@ -49,25 +61,21 @@ router.post('/create', upload.single('file'), async(req, res) => {
             program_brand_id: parseInt(programBrandId, 10)
          }
       })
-
-      if (!savedProgram) throw new Error('No se ha podido registrar el programa')
       
       // Guardar metadata de la imagen
       if (req.file) {
-         const savedProductImage = await productImage.create({
+         await productImage.create({
             data: {
                name: req.file.originalname,
                url: `/uploads/${req.file.filename}`,
                program_id: savedProgram.id,
             }
          })
-         if (!savedProductImage) throw new Error('No se ha podido guardar la imagen')
       }
 
-      res.json({ program: savedProgram })
+      res.json(savedProgram)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error creating program' })
+      handleError(error, res)
    }
 })
 
@@ -77,8 +85,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar programas')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedProgram = await program.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedProgram)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router

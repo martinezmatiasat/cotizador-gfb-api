@@ -1,17 +1,18 @@
-const { Router }        = require('express')
-const { PrismaClient }  = require('@prisma/client')
+const { Router } = require('express')
+const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
-const router            = Router()
-const prisma            = new PrismaClient()
-const programBrand      = prisma.programBrand
+const router = Router()
+const { handleError } = require('../helpers')
+const prisma = new PrismaClient()
+const programBrand = prisma.programBrand
 
 // Get
 router.get('/get', async (req, res) => {
    try {
       const programBrands = await programBrand.findMany()
-      res.send(programBrands)
+      res.json(programBrands)
    } catch (error) {
-      res.status(500).json({ error: error })
+      handleError(error, res)
    }
 })
 
@@ -23,13 +24,12 @@ router.get('/get-by-name', async (req, res) => {
       })
       res.json(programBrand)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error checking name' })
+      handleError(error, res)
    }
 })
 
 // Post
-router.post('/create', upload.none(), async(req, res) => {
+router.post('/create', upload.none(), async (req, res) => {
    try {
       const { name } = req.body
       const savedProgramBrand = await programBrand.create({
@@ -37,10 +37,9 @@ router.post('/create', upload.none(), async(req, res) => {
             name: name.toUpperCase().replace(/\s/g, '')
          }
       })
-      res.json({ programBrand: savedProgramBrand })
+      res.json(savedProgramBrand)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error creating program brand' })
+      handleError(error, res)
    }
 })
 
@@ -50,8 +49,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar marcas de programas')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedProgramBrand = await programBrand.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedProgramBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router

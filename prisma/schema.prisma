@@ -85,9 +85,6 @@ model ProgramBrand {
 model Quotation {
   id              Int               @id @default(autoincrement())
   number          Int               @unique @db.UnsignedInt
-  install_price   Int?
-  trainig_price   Int?
-  carriage_price  Int?
   sold            Boolean           @default(false)
   quotation_items QuotationItem[]
   customer        Customer          @relation(fields: [customer_id], references: [id])
@@ -126,7 +123,7 @@ model Customer {
   phone        String?     @db.VarChar(40)
   email        String      @unique @db.VarChar(40)
   alt_email    String?     @db.VarChar(40)
-  municipality String?     @db.VarChar(40)
+  town         String?     @db.VarChar(40)
   province     String?     @db.VarChar(40)
   company      String?     @db.VarChar(40)
   other        String?     @db.VarChar(255)
@@ -139,7 +136,7 @@ model Dealer {
   surname      String?     @db.VarChar(40)
   phone        String?     @db.VarChar(40)
   email        String      @unique @db.VarChar(40)
-  municipality String?     @db.VarChar(40)
+  town         String?     @db.VarChar(40)
   province     String?     @db.VarChar(40)
   company      String?     @db.VarChar(40)
   other        String?     @db.VarChar(255)

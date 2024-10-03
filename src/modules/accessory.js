@@ -1,8 +1,8 @@
 const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
-
 const router = Router()
+const { handleError } = require('../helpers')
 const prisma = new PrismaClient()
 const accessory = prisma.accessory
 const productImage = prisma.productImage
@@ -13,12 +13,25 @@ router.get('/get', async (req, res) => {
    try {
       const accessories = await accessory.findMany({
          include: {
-           accessory_brand: true
-         },
+           accessory_brand: true,
+         }
       })
       res.json(accessories)
    } catch (error) {
-      res.status(500).json({ error: error })
+      handleError(error, res)
+   }
+})
+
+router.get('/get-by-id', async (req, res) => {
+   try {
+      const { id } = req.query
+      const accessory = await prisma.accessory.findUnique({
+         where: { id: parseInt(id) },
+         include: { productImage: true }
+      })
+      res.json(accessory)
+   } catch (error) {
+      handleError(error, res)
    }
 })
 
@@ -30,8 +43,7 @@ router.get('/get-by-model', async (req, res) => {
       })
       res.json(accessory)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error checking model' })
+      handleError(error, res)
    }
 })
 
@@ -51,9 +63,6 @@ router.post('/create', upload.single('file'), async (req, res) => {
             description,
             accessory_brand_id: parseInt(accessoryBrandId, 10)
          }
-      }).catch((error) => {
-         console.error(error)
-         throw new Error('No se ha podido registrar el accesorio')
       })
 
       // Guardar metadata de la imagen
@@ -64,9 +73,6 @@ router.post('/create', upload.single('file'), async (req, res) => {
                url: `/uploads/${req.file.filename}`,
                accessory_id: savedAccessory.id,
             }
-         }).catch((error) => {
-            console.error(error)
-            throw new Error('No se ha podido guardar la imagen')
          })
       }
 
@@ -77,16 +83,12 @@ router.post('/create', upload.single('file'), async (req, res) => {
                machine_id: parseInt(id, 10),
                accessory_id: savedAccessory.id
             }
-         }).catch((error) => {
-            console.error(error)
-            throw new Error('No se ha podido registrar la compatibilidad')
          })
       }
 
-      res.json({ accessory: savedAccessory })
+      res.json(savedAccessory)
    } catch (error) {
-      console.error(error)
-      res.status(500).json(error)
+      handleError(error, res)
    }
 })
 
@@ -96,8 +98,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar accesorios')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedAccessory = await accessory.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedAccessory)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router

@@ -2,6 +2,7 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
+const { handleError } = require('../helpers')
 const prisma = new PrismaClient()
 const machine = prisma.machine
 const productImage = prisma.productImage
@@ -16,7 +17,20 @@ router.get('/get', async (req, res) => {
       })
       res.json(machines)
    } catch (error) {
-      res.status(500).json({ error: error })
+      handleError(error, res)
+   }
+})
+
+router.get('/get-by-id', async (req, res) => {
+   try {
+      const { id } = req.query
+      const machine = await prisma.machine.findUnique({
+         where: { id: parseInt(id) },
+         include: { productImage: true }
+      })
+      res.json(machine)
+   } catch (error) {
+      handleError(error, res)
    }
 })
 
@@ -28,8 +42,7 @@ router.get('/get-by-model', async (req, res) => {
       })
       res.json(machine)
    } catch (error) {
-      console.error(error)
-      res.status(500).json({ error: 'Error checking model' })
+      handleError(error, res)
    }
 })
 
@@ -58,24 +71,20 @@ router.post('/create', upload.single('file'), async (req, res) => {
          }
       })
 
-      if (!savedMachine) throw new Error('No se ha podido registrar la maquina')
-
       // Guardar metadata de la imagen
       if (req.file) {
-         const savedProductImage = await productImage.create({
+         await productImage.create({
             data: {
                name: req.file.originalname,
                url: `/uploads/${req.file.filename}`,
                machine_id: savedMachine.id,
             }
          })
-         if (!savedProductImage) throw new Error('No se ha podido guardar la imagen')
       }
 
-      res.json({ machine: savedMachine })
+      res.json(savedMachine)
    } catch (error) {
-      console.error(error)
-      res.status(500).json(error)
+      handleError(error, res)
    }
 })
 
@@ -85,8 +94,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar maquinas')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedMachine = await machine.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedMachine)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router
