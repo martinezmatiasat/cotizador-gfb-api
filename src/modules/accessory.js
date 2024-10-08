@@ -12,9 +12,7 @@ const compatibility = prisma.compatibility
 router.get('/get', async (req, res) => {
    try {
       const accessories = await accessory.findMany({
-         include: {
-           accessory_brand: true,
-         }
+         include: { accessory_brand: true }
       })
       res.json(accessories)
    } catch (error) {

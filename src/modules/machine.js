@@ -46,6 +46,18 @@ router.get('/get-by-model', async (req, res) => {
    }
 })
 
+router.get('/get-by-brand', async (req, res) => {
+   try {
+      const { brandId } = req.query
+      const machine = await prisma.machine.findFirst({
+         where: { machine_brand_id: parseInt(brandId) }
+      })
+      res.json(machine)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
 // Post
 router.post('/create', upload.single('file'), async (req, res) => {
    try {

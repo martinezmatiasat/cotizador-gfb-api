@@ -14,7 +14,7 @@ model Machine {
   price            Int
   stock            Int
   description      String?         @db.VarChar(500)
-  machine_brand    MachineBrand    @relation(fields: [machine_brand_id], references: [id])
+  machine_brand    MachineBrand    @relation(fields: [machine_brand_id], references: [id], onDelete: Restrict)
   machine_brand_id Int
   compatibilities  Compatibility[]
   weight           Float?          @db.Float
@@ -42,7 +42,7 @@ model Accessory {
   price           Int
   stock           Int
   description     String?         @db.VarChar(500)
-  accessory_brand AccessoryBrand @relation(fields: [accessory_brand_id], references: [id])
+  accessory_brand AccessoryBrand @relation(fields: [accessory_brand_id], references: [id], onDelete: Restrict)
   accessory_brand_id Int
   compatibilities Compatibility[]
   quotationItems  QuotationItem[]
@@ -57,9 +57,9 @@ model AccessoryBrand {
 
 model Compatibility {
   id           Int       @id @default(autoincrement())
-  machine      Machine   @relation(fields: [machine_id], references: [id])
+  machine      Machine   @relation(fields: [machine_id], references: [id], onDelete: Cascade)
   machine_id   Int
-  accessory    Accessory @relation(fields: [accessory_id], references: [id])
+  accessory    Accessory @relation(fields: [accessory_id], references: [id], onDelete: Cascade)
   accessory_id Int
 }
 
@@ -70,7 +70,7 @@ model Program {
   price            Int
   stock            Int
   description      String?         @db.VarChar(500)
-  program_brand    ProgramBrand    @relation(fields: [program_brand_id], references: [id])
+  program_brand    ProgramBrand    @relation(fields: [program_brand_id], references: [id], onDelete: Restrict)
   program_brand_id Int
   quotationItems   QuotationItem[]
   productImage     ProductImage?
@@ -87,32 +87,19 @@ model Quotation {
   number          Int               @unique @db.UnsignedInt
   sold            Boolean           @default(false)
   quotation_items QuotationItem[]
-  customer        Customer          @relation(fields: [customer_id], references: [id])
+  customer        Customer          @relation(fields: [customer_id], references: [id], onDelete: Cascade)
   customer_id     Int
-  dealer          Dealer            @relation(fields: [dealer_id], references: [id])
+  dealer          Dealer            @relation(fields: [dealer_id], references: [id], onDelete: SetNull)
   dealer_id       Int
   created_at      DateTime          @default(now())
   quotationFile   QuotationFile?
-}
-
-model QuotationItem {
-  id               Int        @id @default(autoincrement())
-  quotation        Quotation  @relation(fields: [quotation_number], references: [number])
-  quotation_number Int        @db.UnsignedInt
-  machine          Machine?   @relation(fields: [machine_id], references: [id])
-  machine_id       Int?
-  accessory        Accessory? @relation(fields: [accessory_id], references: [id])
-  accessory_id     Int?
-  program          Program?   @relation(fields: [program_id], references: [id])
-  program_id       Int?
-  quantity         Int
 }
 
 model QuotationFile {
   id               Int       @id @default(autoincrement())
   name             String    @db.VarChar(255)
   url              String    @db.VarChar(255)
-  quotation        Quotation @relation(fields: [quotation_number], references: [number])
+  quotation        Quotation @relation(fields: [quotation_number], references: [number], onDelete: Cascade)
   quotation_number Int       @unique @db.UnsignedInt
 }
 
@@ -151,7 +138,7 @@ model User {
   email     String   @unique @db.VarChar(40)
   username  String   @unique @db.VarChar(40)
   password  String   @db.VarChar(40)
-  role      Role?    @relation(fields: [role_id], references: [id])
+  role      Role?    @relation(fields: [role_id], references: [id], onDelete: Restrict)
   role_id   Int      @unique
 }
 
@@ -171,9 +158,9 @@ model AppFunction {
 model Permission {
   id              Int          @id @default(autoincrement())
   level           String       @unique @db.VarChar(40)
-  role            Role         @relation(fields: [role_id], references: [id])
+  role            Role         @relation(fields: [role_id], references: [id], onDelete: Cascade)
   role_id         Int          @unique
-  app_function    AppFunction? @relation(fields: [app_function_id], references: [id])
+  app_function    AppFunction? @relation(fields: [app_function_id], references: [id], onDelete: Cascade)
   app_function_id Int          @unique
 }
 
@@ -181,10 +168,10 @@ model ProductImage {
   id           Int        @id @default(autoincrement())
   name         String     @db.VarChar(255)
   url          String     @db.VarChar(255)
-  machine      Machine?   @relation(fields: [machine_id], references: [id])
+  machine      Machine?   @relation(fields: [machine_id], references: [id], onDelete: Cascade)
   machine_id   Int?       @unique
-  accessory    Accessory? @relation(fields: [accessory_id], references: [id])
+  accessory    Accessory? @relation(fields: [accessory_id], references: [id], onDelete: Cascade)
   accessory_id Int?       @unique
-  program      Program?   @relation(fields: [program_id], references: [id])
+  program      Program?   @relation(fields: [program_id], references: [id], onDelete: Cascade)
   program_id   Int?       @unique
 }

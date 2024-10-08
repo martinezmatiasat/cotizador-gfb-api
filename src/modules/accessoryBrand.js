@@ -49,8 +49,16 @@ router.put('/update', (req, res) => {
 })
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar marcas de maquinas')
+router.delete('/delete', async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedAccessoryBrand = await accessoryBrand.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedAccessoryBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router
