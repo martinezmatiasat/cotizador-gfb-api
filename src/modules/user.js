@@ -1,34 +1,175 @@
-const { Router }        = require('express')
-const { PrismaClient }  = require('@prisma/client')
-const router            = Router()
-const prisma            = new PrismaClient()
-const user              = prisma.user
+const { Router } = require('express')
+const { PrismaClient } = require('@prisma/client')
+const upload = require('../../multer-config')
+const router = Router()
+const { handleError } = require('../helpers')
+const { verifyToken } = require('../middlewares')
+const bcrypt = require('bcryptjs')
+const jwt = require('jsonwebtoken')
+const prisma = new PrismaClient()
+const user = prisma.user
+const permission = prisma.permission
+const appFunction = prisma.appFunction
 
 // Get
-router.get('/get', (req, res) => {
-   res.send('obtener usuarios')
+router.get('/get', verifyToken, async (req, res) => {
+   try {
+      const users = await user.findMany()
+      res.json(users)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
+router.get('/get-by-email', verifyToken, async (req, res) => {
+   try {
+      const { email } = req.query
+      const user = await prisma.user.findUnique({
+         where: { email: email }
+      })
+      res.json(user)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
+router.get('/get-by-id', verifyToken, async (req, res) => {
+   try {
+      const { id } = req.query
+      const user = await prisma.user.findUnique({
+         where: {
+            id: parseInt(id),
+         },
+         select: {
+            id: false,
+            name: true,
+            surname: true,
+            phone: true,
+            email: true,
+            password: false
+         }
+      })
+      res.json(user)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Post
-router.post('/create', async(req, res) => {
-   //res.send('crear usuarios')
-   const { name, surname, username, password, roleId } = req.fields
-   const result = await user.create({
-      data: {
-         name, surname, username, password, roleId
+router.post('/create', verifyToken, upload.none(), async (req, res) => {
+   try {
+      const { name, surname, phone, email, password } = req.body
+      const salt = bcrypt.genSaltSync(10)
+      const hashedPassword = bcrypt.hashSync(password, salt)
+      const savedUser = await user.create({
+         data: {
+            name, surname, phone, email, password: hashedPassword
+         }
+      })
+      const appFunctions = await appFunction.findMany()
+      for (const appFunction of appFunctions) {
+         await permission.create({
+            data: {
+               user_id: savedUser.id, app_function_id: appFunction.id
+            }
+         })
       }
-   })
-   res.send(result)
+      res.json(savedUser)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar usuarios')
+router.post('/login', async (req, res) => {
+   try {
+      const { email, password } = req.body
+
+      // Verificar si el usuario existe
+      const existingUser = await user.findUnique({
+         where: { email: email },
+         include: {
+            permissions: {
+               include: {
+                  app_function: true
+               }
+            }
+         }
+      })
+
+      if (!existingUser) {
+         return res.status(404).json({ message: 'Usuario o clave incorrecta' })
+      }
+
+      // Comparar la contraseña hasheada
+      const isPasswordValid = bcrypt.compareSync(password, existingUser.password)
+      if (!isPasswordValid) {
+         return res.status(401).json({ message: 'Usuario o clave incorrecta' })
+      }
+
+      // Generar el token JWT
+      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '12h' })
+
+      // Estructurar la respuesta del usuario con permisos
+      const sessionData = {
+         user: {
+            id: existingUser.id,
+            name: existingUser.name,
+            surname: existingUser.surname,
+            email: existingUser.email
+         },
+         permissions: existingUser.permissions.map(permission => ({
+            appFunction: permission.app_function,
+            level: permission.level
+         })),
+         token
+      }
+
+      // Devolver los datos del usuario y permisos
+      res.json(sessionData)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
+
+// Patch
+router.patch('/update/:id', verifyToken, upload.none(), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { name, surname, phone, email, password } = req.body
+      const updatedData = { name, surname, phone, email }
+
+      if (password) {
+         const salt = bcrypt.genSaltSync(10)
+         const hashedPassword = bcrypt.hashSync(password, salt)
+         updatedData.password = hashedPassword
+      }
+
+      const updatedUser = await user.update({
+         where: { id: parseInt(id, 10) },
+         data: updatedData
+      })
+
+      res.json(updatedUser)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
+/* router.patch('/update/:id', checkPermission(3), async (req, res) => {
+   // Lógica para actualizar un usuario (requiere permiso de edición)
+}) */
 
 // Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar usuarios')
+router.delete('/delete', verifyToken, async (req, res) => {
+   try {
+      const { id } = req.query
+      const deletedUser = await user.delete({
+         where: { id: parseInt(id) }
+      })
+      res.json(deletedUser)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 module.exports = router

@@ -1,177 +1,164 @@
 generator client {
-  provider = "prisma-client-js"
+   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+   provider = "mysql"
+   url      = env("DATABASE_URL")
 }
 
 model Machine {
-  id               Int             @id @default(autoincrement())
-  model            String          @unique @db.VarChar(40)
-  visible_name     String          @db.VarChar(40)
-  price            Int
-  stock            Int
-  description      String?         @db.VarChar(500)
-  machine_brand    MachineBrand    @relation(fields: [machine_brand_id], references: [id], onDelete: Restrict)
-  machine_brand_id Int
-  compatibilities  Compatibility[]
-  weight           Float?          @db.Float
-  width            Float?          @db.Float
-  height           Float?          @db.Float
-  length           Float?          @db.Float
-  weight_box       Float?          @db.Float
-  width_box        Float?          @db.Float
-  height_box       Float?          @db.Float
-  length_box       Float?          @db.Float
-  quotationItems   QuotationItem[]
-  productImage     ProductImage?
+   id                   Int               @id @default(autoincrement())
+   model                String            @unique @db.VarChar(40)
+   visible_name         String            @db.VarChar(40)
+   price                Int
+   stock                Int
+   description          String?           @db.VarChar(500)
+   machine_brand        MachineBrand      @relation(fields: [machine_brand_id], references: [id], onDelete: Restrict)
+   machine_brand_id     Int
+   compatibilities      Compatibility[]
+   weight               Float?            @db.Float
+   width                Float?            @db.Float
+   height               Float?            @db.Float
+   length               Float?            @db.Float
+   weight_box           Float?            @db.Float
+   width_box            Float?            @db.Float
+   height_box           Float?            @db.Float
+   length_box           Float?            @db.Float
+   productImage         ProductImage?
 }
 
 model MachineBrand {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique @db.VarChar(40)
-  machines Machine[]
+   id                   Int               @id @default(autoincrement())
+   name                 String            @unique @db.VarChar(40)
+   machines             Machine[]
 }
 
 model Accessory {
-  id              Int             @id @default(autoincrement())
-  model           String          @unique @db.VarChar(40)
-  visible_name    String          @db.VarChar(40)
-  price           Int
-  stock           Int
-  description     String?         @db.VarChar(500)
-  accessory_brand AccessoryBrand @relation(fields: [accessory_brand_id], references: [id], onDelete: Restrict)
-  accessory_brand_id Int
-  compatibilities Compatibility[]
-  quotationItems  QuotationItem[]
-  productImage    ProductImage?
+   id                   Int               @id @default(autoincrement())
+   model                String            @unique @db.VarChar(40)
+   visible_name         String            @db.VarChar(40)
+   price                Int
+   stock                Int
+   description          String?           @db.VarChar(500)
+   accessory_brand      AccessoryBrand    @relation(fields: [accessory_brand_id], references: [id], onDelete: Restrict)
+   accessory_brand_id   Int
+   compatibilities      Compatibility[]
+   productImage         ProductImage?
 }
 
 model AccessoryBrand {
-  id           Int         @id @default(autoincrement())
-  name         String      @unique @db.VarChar(40)
-  accessories  Accessory[]
+   id                   Int               @id @default(autoincrement())
+   name                 String            @unique @db.VarChar(40)
+   accessories          Accessory[]
 }
 
 model Compatibility {
-  id           Int       @id @default(autoincrement())
-  machine      Machine   @relation(fields: [machine_id], references: [id], onDelete: Cascade)
-  machine_id   Int
-  accessory    Accessory @relation(fields: [accessory_id], references: [id], onDelete: Cascade)
-  accessory_id Int
+   id                   Int               @id @default(autoincrement())
+   machine              Machine           @relation(fields: [machine_id], references: [id], onDelete: Cascade)
+   machine_id           Int
+   accessory            Accessory         @relation(fields: [accessory_id], references: [id], onDelete: Cascade)
+   accessory_id Int
 }
 
 model Program {
-  id               Int             @id @default(autoincrement())
-  name             String          @unique @db.VarChar(40)
-  visible_name     String          @db.VarChar(40)
-  price            Int
-  stock            Int
-  description      String?         @db.VarChar(500)
-  program_brand    ProgramBrand    @relation(fields: [program_brand_id], references: [id], onDelete: Restrict)
-  program_brand_id Int
-  quotationItems   QuotationItem[]
-  productImage     ProductImage?
+   id                   Int               @id @default(autoincrement())
+   name                 String            @unique @db.VarChar(40)
+   visible_name         String            @db.VarChar(40)
+   price                Int
+   stock                Int
+   description          String?           @db.VarChar(500)
+   program_brand        ProgramBrand      @relation(fields: [program_brand_id], references: [id], onDelete: Restrict)
+   program_brand_id     Int
+   productImage         ProductImage?
 }
 
 model ProgramBrand {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique @db.VarChar(40)
-  programs Program[]
-}
-
-model Quotation {
-  id              Int               @id @default(autoincrement())
-  number          Int               @unique @db.UnsignedInt
-  sold            Boolean           @default(false)
-  quotation_items QuotationItem[]
-  customer        Customer          @relation(fields: [customer_id], references: [id], onDelete: Cascade)
-  customer_id     Int
-  dealer          Dealer            @relation(fields: [dealer_id], references: [id], onDelete: SetNull)
-  dealer_id       Int
-  created_at      DateTime          @default(now())
-  quotationFile   QuotationFile?
-}
-
-model QuotationFile {
-  id               Int       @id @default(autoincrement())
-  name             String    @db.VarChar(255)
-  url              String    @db.VarChar(255)
-  quotation        Quotation @relation(fields: [quotation_number], references: [number], onDelete: Cascade)
-  quotation_number Int       @unique @db.UnsignedInt
-}
-
-model Customer {
-  id           Int         @id @default(autoincrement())
-  name         String      @db.VarChar(40)
-  surname      String?     @db.VarChar(40)
-  phone        String?     @db.VarChar(40)
-  email        String      @unique @db.VarChar(40)
-  alt_email    String?     @db.VarChar(40)
-  town         String?     @db.VarChar(40)
-  province     String?     @db.VarChar(40)
-  company      String?     @db.VarChar(40)
-  other        String?     @db.VarChar(255)
-  quotations   Quotation[]
-}
-
-model Dealer {
-  id           Int         @id @default(autoincrement())
-  name         String      @db.VarChar(40)
-  surname      String?     @db.VarChar(40)
-  phone        String?     @db.VarChar(40)
-  email        String      @unique @db.VarChar(40)
-  town         String?     @db.VarChar(40)
-  province     String?     @db.VarChar(40)
-  company      String?     @db.VarChar(40)
-  other        String?     @db.VarChar(255)
-  quotations   Quotation[]
-}
-
-model User {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(40)
-  surname   String?  @db.VarChar(40)
-  phone     String?  @db.VarChar(40)
-  email     String   @unique @db.VarChar(40)
-  username  String   @unique @db.VarChar(40)
-  password  String   @db.VarChar(40)
-  role      Role?    @relation(fields: [role_id], references: [id], onDelete: Restrict)
-  role_id   Int      @unique
-}
-
-model Role {
-  id         Int         @id @default(autoincrement())
-  name       String      @unique @db.VarChar(40)
-  user       User?
-  permission Permission?
-}
-
-model AppFunction {
-  id         Int         @id @default(autoincrement())
-  name       String      @unique @db.VarChar(40)
-  permission Permission?
-}
-
-model Permission {
-  id              Int          @id @default(autoincrement())
-  level           String       @unique @db.VarChar(40)
-  role            Role         @relation(fields: [role_id], references: [id], onDelete: Cascade)
-  role_id         Int          @unique
-  app_function    AppFunction? @relation(fields: [app_function_id], references: [id], onDelete: Cascade)
-  app_function_id Int          @unique
+   id                   Int               @id @default(autoincrement())
+   name                 String            @unique @db.VarChar(40)
+   programs             Program[]
 }
 
 model ProductImage {
-  id           Int        @id @default(autoincrement())
-  name         String     @db.VarChar(255)
-  url          String     @db.VarChar(255)
-  machine      Machine?   @relation(fields: [machine_id], references: [id], onDelete: Cascade)
-  machine_id   Int?       @unique
-  accessory    Accessory? @relation(fields: [accessory_id], references: [id], onDelete: Cascade)
-  accessory_id Int?       @unique
-  program      Program?   @relation(fields: [program_id], references: [id], onDelete: Cascade)
-  program_id   Int?       @unique
+   id                   Int               @id @default(autoincrement())
+   name                 String            @db.VarChar(255)
+   url                  String            @db.VarChar(255)
+   machine              Machine?          @relation(fields: [machine_id], references: [id], onDelete: Cascade)
+   machine_id           Int?              @unique
+   accessory            Accessory?        @relation(fields: [accessory_id], references: [id], onDelete: Cascade)
+   accessory_id         Int?              @unique
+   program              Program?          @relation(fields: [program_id], references: [id], onDelete: Cascade)
+   program_id           Int?              @unique
+}
+
+model Quotation {
+   id                   Int               @id @default(autoincrement())
+   number               Int               @unique @db.UnsignedInt
+   sold                 Boolean           @default(false)
+   customer             Customer          @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+   customer_id          Int
+   dealer               Dealer?           @relation(fields: [dealer_id], references: [id], onDelete: SetNull)
+   dealer_id            Int?
+   created_at           DateTime          @default(now())
+   quotationFile        QuotationFile?
+}
+
+model QuotationFile {
+   id                   Int               @id @default(autoincrement())
+   name                 String            @db.VarChar(255)
+   url                  String            @db.VarChar(255)
+   quotation            Quotation         @relation(fields: [quotation_number], references: [number], onDelete: Cascade)
+   quotation_number     Int               @unique @db.UnsignedInt
+}
+
+model Customer {
+   id                   Int               @id @default(autoincrement())
+   name                 String            @db.VarChar(40)
+   surname              String?           @db.VarChar(40)
+   phone                String?           @db.VarChar(40)
+   email                String            @unique @db.VarChar(40)
+   alt_email            String?           @db.VarChar(40)
+   town                 String?           @db.VarChar(40)
+   province             String?           @db.VarChar(40)
+   company              String?           @db.VarChar(40)
+   other                String?           @db.VarChar(255)
+   quotations           Quotation[]
+}
+
+model Dealer {
+   id                   Int               @id @default(autoincrement())
+   name                 String            @db.VarChar(40)
+   surname              String?           @db.VarChar(40)
+   phone                String?           @db.VarChar(40)
+   email                String            @unique @db.VarChar(40)
+   town                 String?           @db.VarChar(40)
+   province             String?           @db.VarChar(40)
+   company              String?           @db.VarChar(40)
+   other                String?           @db.VarChar(255)
+   quotations           Quotation[]
+}
+
+model User {
+   id                   Int               @id @default(autoincrement())
+   name                 String            @db.VarChar(40)
+   surname              String?           @db.VarChar(40)
+   phone                String?           @db.VarChar(40)
+   email                String            @unique @db.VarChar(40)
+   password             String            @db.VarChar(255)
+   permissions          Permission[]
+}
+
+model AppFunction {
+   id                   Int               @id @default(autoincrement())
+   name                 String            @unique @db.VarChar(40)
+   permissions          Permission[]
+}
+
+model Permission {
+   id                   Int               @id @default(autoincrement())
+   user                 User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+   user_id              Int
+   app_function         AppFunction       @relation(fields: [app_function_id], references: [id], onDelete: Cascade)
+   app_function_id      Int
+   level                Int               @default(0) // 0: none, 1: read, 2: create, 3: update, 4: delete
 }

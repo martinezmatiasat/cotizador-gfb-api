@@ -1,11 +1,11 @@
-const { Router }        = require('express')
-const { PrismaClient }  = require('@prisma/client')
-const upload            = require('../../multer-config')
-const router            = Router()
-const { handleError }   = require('../helpers')
-const prisma            = new PrismaClient()
-const program           = prisma.program
-const productImage      = prisma.productImage
+const { Router } = require('express')
+const { PrismaClient } = require('@prisma/client')
+const upload = require('../../multer-config')
+const router = Router()
+const { handleError } = require('../helpers')
+const prisma = new PrismaClient()
+const program = prisma.program
+const productImage = prisma.productImage
 
 // Get
 router.get('/get', async (req, res) => {
@@ -47,21 +47,21 @@ router.get('/get-by-name', async (req, res) => {
 })
 
 // Post
-router.post('/create', upload.single('file'), async(req, res) => {
+router.post('/create', upload.single('file'), async (req, res) => {
    try {
       const { name, visibleName, price, stock, description, programBrandId } = req.body
 
       const savedProgram = await program.create({
          data: {
-            name: name.toUpperCase().replace(/\s/g, ''), 
-            visible_name: visibleName, 
-            price: parseInt(price, 10), 
-            stock: parseInt(stock, 10), 
+            name: name.toUpperCase().replace(/\s/g, ''),
+            visible_name: visibleName,
+            price: parseInt(price, 10),
+            stock: parseInt(stock, 10),
             description,
             program_brand_id: parseInt(programBrandId, 10)
          }
       })
-      
+
       // Guardar metadata de la imagen
       if (req.file) {
          await productImage.create({
@@ -79,9 +79,44 @@ router.post('/create', upload.single('file'), async(req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar programas')
+// Patch
+router.patch('/update/:id', upload.single('file'), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { name, visibleName, price, stock, description, programBrandId } = req.body
+
+      const updatedProgram = await program.update({
+         where: { id: parseInt(id, 10) },
+         data: {
+            name: name.toUpperCase().replace(/\s/g, ''),
+            visible_name: visibleName,
+            price: parseInt(price, 10),
+            stock: parseInt(stock, 10),
+            description,
+            program_brand_id: parseInt(programBrandId, 10)
+         }
+      })
+
+      if (req.file) {
+         await productImage.deleteMany({
+            where: {
+               program_id: updatedProgram.id
+            }
+         })
+
+         await productImage.create({
+            data: {
+               name: req.file.originalname,
+               url: `/uploads/${req.file.filename}`,
+               program_id: updatedProgram.id,
+            }
+         })
+      }
+
+      res.json(updatedProgram)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete

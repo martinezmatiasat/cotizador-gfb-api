@@ -28,6 +28,18 @@ router.get('/get-by-email', async (req, res) => {
    }
 })
 
+router.get('/get-by-id', async (req, res) => {
+   try {
+      const { id } = req.query
+      const dealer = await prisma.dealer.findUnique({
+         where: { id: parseInt(id) }
+      })
+      res.json(dealer)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
 // Post
 router.post('/create', upload.none(), async(req, res) => {
    try {
@@ -50,9 +62,28 @@ router.post('/create', upload.none(), async(req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar distribuidores')
+// Patch
+router.patch('/update/:id', upload.none(), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { name, surname, phone, email, town, province, company, other } = req.body
+      const updatedDealer = await dealer.update({
+         where: { id: parseInt(id, 10) },
+         data: {
+            name,
+            surname,
+            phone,
+            email,
+            town,
+            province,
+            company,
+            other
+         }
+      })
+      res.json(updatedDealer)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete

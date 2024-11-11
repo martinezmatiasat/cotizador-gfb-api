@@ -11,9 +11,7 @@ const productImage = prisma.productImage
 router.get('/get', async (req, res) => {
    try {
       const machines = await machine.findMany({
-         include: {
-           machine_brand: true
-         },
+         include: { machine_brand: true }
       })
       res.json(machines)
    } catch (error) {
@@ -68,18 +66,18 @@ router.post('/create', upload.single('file'), async (req, res) => {
          data: {
             model: model.toUpperCase().replace(/\s/g, ''), 
             visible_name: visibleName,
-            price: parseInt(price, 10),
+            price: parseFloat(price),
             stock: parseInt(stock, 10),
             description, 
             machine_brand_id: parseInt(machineBrandId, 10), 
-            weight: parseInt(weight, 10), 
-            width: parseInt(width, 10), 
-            height: parseInt(height, 10),
-            length: parseInt(length, 10), 
-            weight_box: parseInt(weightBox, 10), 
-            width_box: parseInt(widthBox, 10), 
-            height_box: parseInt(heightBox, 10), 
-            length_box: parseInt(lengthBox, 10)
+            weight: parseFloat(weight),
+            width: parseFloat(width),
+            height: parseFloat(height),
+            length: parseFloat(length),
+            weight_box: parseFloat(weightBox),
+            width_box: parseFloat(widthBox),
+            height_box: parseFloat(heightBox),
+            length_box: parseFloat(lengthBox)
          }
       })
 
@@ -100,9 +98,53 @@ router.post('/create', upload.single('file'), async (req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar maquinas')
+// Patch
+router.patch('/update/:id', upload.single('file'), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { model, visibleName, description, price, stock, machineBrandId, weight, width, height,
+         length, weightBox, widthBox, heightBox, lengthBox } = req.body
+      
+      const updatedMachine = await machine.update({
+         where: { id: parseInt(id, 10) },
+         data: {
+            model: model.toUpperCase().replace(/\s/g, ''), 
+            visible_name: visibleName,
+            price: parseFloat(price),
+            stock: parseInt(stock, 10),
+            description, 
+            machine_brand_id: parseInt(machineBrandId, 10), 
+            weight: parseFloat(weight),
+            width: parseFloat(width),
+            height: parseFloat(height),
+            length: parseFloat(length),
+            weight_box: parseFloat(weightBox),
+            width_box: parseFloat(widthBox),
+            height_box: parseFloat(heightBox),
+            length_box: parseFloat(lengthBox)
+         }
+      })
+
+      if (req.file) {
+         await productImage.deleteMany({
+            where: {
+               machine_id: updatedMachine.id
+            }
+         })
+
+         await productImage.create({
+            data: {
+               name: req.file.originalname,
+               url: `/uploads/${req.file.filename}`,
+               machine_id: updatedMachine.id,
+            }
+         })
+      }
+
+      res.json(updatedMachine)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete

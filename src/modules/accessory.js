@@ -25,7 +25,10 @@ router.get('/get-by-id', async (req, res) => {
       const { id } = req.query
       const accessory = await prisma.accessory.findUnique({
          where: { id: parseInt(id) },
-         include: { productImage: true }
+         include: { 
+            productImage: true,
+            compatibilities: true
+         },
       })
       res.json(accessory)
    } catch (error) {
@@ -49,14 +52,12 @@ router.get('/get-by-model', async (req, res) => {
 router.post('/create', upload.single('file'), async (req, res) => {
    try {
       const { model, visibleName, price, stock, description, accessoryBrandId } = req.body
-      
       const machineIds = JSON.parse(req.body.machineIds)
-      
       const savedAccessory = await accessory.create({
          data: {
             model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseInt(price, 10),
+            price: parseFloat(price),
             stock: parseInt(stock, 10),
             description,
             accessory_brand_id: parseInt(accessoryBrandId, 10)
@@ -90,9 +91,69 @@ router.post('/create', upload.single('file'), async (req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar accesorios')
+// Patch
+router.patch('/update/:id', upload.single('file'), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { model, visibleName, price, stock, description, accessoryBrandId } = req.body
+      const machineIds = req.body.machineIds ? JSON.parse(req.body.machineIds) : []
+
+      // Actualizar datos del accesorio
+      const updatedAccessory = await accessory.update({
+         where: { id: parseInt(id, 10) },
+         data: {
+            model: model.toUpperCase().replace(/\s/g, ''),
+            visible_name: visibleName,
+            price: parseFloat(price),
+            stock: parseInt(stock, 10),
+            description,
+            accessory_brand_id: parseInt(accessoryBrandId, 10)
+         }
+      })
+
+      // Si se ha enviado una nueva imagen, actualizarla
+      if (req.file) {
+         // Primero eliminamos la imagen anterior si existe
+         await productImage.deleteMany({
+            where: {
+               accessory_id: updatedAccessory.id
+            }
+         })
+
+         // Luego creamos la nueva imagen
+         await productImage.create({
+            data: {
+               name: req.file.originalname,
+               url: `/uploads/${req.file.filename}`,
+               accessory_id: updatedAccessory.id,
+            }
+         })
+      }
+
+      // Actualizar la tabla de compatibilidad
+      if (machineIds) {
+         // Primero eliminamos las compatibilidades anteriores
+         await compatibility.deleteMany({
+            where: {
+               accessory_id: updatedAccessory.id
+            }
+         })
+
+         // Luego creamos las nuevas compatibilidades
+         for (const machineId of machineIds) {
+            await compatibility.create({
+               data: {
+                  machine_id: parseInt(machineId, 10),
+                  accessory_id: updatedAccessory.id
+               }
+            })
+         }
+      }
+
+      res.json(updatedAccessory)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete

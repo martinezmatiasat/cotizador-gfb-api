@@ -28,6 +28,18 @@ router.get('/get-by-name', async (req, res) => {
    }
 })
 
+router.get('/get-by-id', async (req, res) => {
+   try {
+      const { id } = req.query
+      const accessoryBrand = await prisma.accessoryBrand.findUnique({
+         where: { id: parseInt(id) }
+      })
+      res.json(accessoryBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
 // Post
 router.post('/create', upload.none(), async(req, res) => {
    try {
@@ -37,15 +49,25 @@ router.post('/create', upload.none(), async(req, res) => {
             name: name.toUpperCase().replace(/\s/g, '')
          }
       })
-      res.json({ accessoryBrand: savedAccessoryBrand })
+      res.json(savedAccessoryBrand)
    } catch (error) {
       handleError(error, res)
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar marcas de maquinas')
+// Patch
+router.patch('/update/:id', upload.none(), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { name } = req.body
+      const updatedAccessoryBrand = await accessoryBrand.update({
+         where: { id: parseInt(id, 10) },
+         data: { name: name.toUpperCase().replace(/\s/g, '') }
+      })
+      res.json(updatedAccessoryBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete

@@ -28,6 +28,18 @@ router.get('/get-by-name', async (req, res) => {
    }
 })
 
+router.get('/get-by-id', async (req, res) => {
+   try {
+      const { id } = req.query
+      const programBrand = await prisma.programBrand.findUnique({
+         where: { id: parseInt(id) }
+      })
+      res.json(programBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
 // Post
 router.post('/create', upload.none(), async (req, res) => {
    try {
@@ -43,9 +55,19 @@ router.post('/create', upload.none(), async (req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar marcas de programas')
+// Patch
+router.patch('/update/:id', upload.none(), async (req, res) => {
+   try {
+      const { id } = req.params
+      const { name } = req.body
+      const updatedProgramBrand = await programBrand.update({
+         where: { id: parseInt(id, 10) },
+         data: { name: name.toUpperCase().replace(/\s/g, '') }
+      })
+      res.json(updatedProgramBrand)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete
