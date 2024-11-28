@@ -99,9 +99,9 @@ router.post('/create', upload.single('file'), async (req, res) => {
 })
 
 // Patch
-router.patch('/update/:id', upload.single('file'), async (req, res) => {
+router.patch('/update', upload.single('file'), async (req, res) => {
    try {
-      const { id } = req.params
+      const { id } = req.query
       const { model, visibleName, description, price, stock, machineBrandId, weight, width, height,
          length, weightBox, widthBox, heightBox, lengthBox } = req.body
       

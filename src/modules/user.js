@@ -3,7 +3,7 @@ const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
-const { verifyToken } = require('../middlewares')
+const { checkSession } = require('../middlewares')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const prisma = new PrismaClient()
@@ -12,7 +12,7 @@ const permission = prisma.permission
 const appFunction = prisma.appFunction
 
 // Get
-router.get('/get', verifyToken, async (req, res) => {
+router.get('/get', checkSession, async (req, res) => {
    try {
       const users = await user.findMany()
       res.json(users)
@@ -21,7 +21,7 @@ router.get('/get', verifyToken, async (req, res) => {
    }
 })
 
-router.get('/get-by-email', verifyToken, async (req, res) => {
+router.get('/get-by-email', checkSession, async (req, res) => {
    try {
       const { email } = req.query
       const user = await prisma.user.findUnique({
@@ -33,7 +33,7 @@ router.get('/get-by-email', verifyToken, async (req, res) => {
    }
 })
 
-router.get('/get-by-id', verifyToken, async (req, res) => {
+router.get('/get-by-id', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const user = await prisma.user.findUnique({
@@ -56,7 +56,7 @@ router.get('/get-by-id', verifyToken, async (req, res) => {
 })
 
 // Post
-router.post('/create', verifyToken, upload.none(), async (req, res) => {
+router.post('/create', checkSession, upload.none(), async (req, res) => {
    try {
       const { name, surname, phone, email, password } = req.body
       const salt = bcrypt.genSaltSync(10)
@@ -107,7 +107,7 @@ router.post('/login', async (req, res) => {
       }
 
       // Generar el token JWT
-      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '12h' })
+      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '2h' })
 
       // Estructurar la respuesta del usuario con permisos
       const sessionData = {
@@ -118,7 +118,7 @@ router.post('/login', async (req, res) => {
             email: existingUser.email
          },
          permissions: existingUser.permissions.map(permission => ({
-            appFunction: permission.app_function,
+            appFunctionName: permission.app_function.name,
             level: permission.level
          })),
          token
@@ -132,9 +132,9 @@ router.post('/login', async (req, res) => {
 })
 
 // Patch
-router.patch('/update/:id', verifyToken, upload.none(), async (req, res) => {
+router.patch('/update', checkSession, upload.none(), async (req, res) => {
    try {
-      const { id } = req.params
+      const { id } = req.query
       const { name, surname, phone, email, password } = req.body
       const updatedData = { name, surname, phone, email }
 
@@ -155,12 +155,12 @@ router.patch('/update/:id', verifyToken, upload.none(), async (req, res) => {
    }
 })
 
-/* router.patch('/update/:id', checkPermission(3), async (req, res) => {
+/* router.patch('/update', checkPermission(3), async (req, res) => {
    // Lógica para actualizar un usuario (requiere permiso de edición)
 }) */
 
 // Delete
-router.delete('/delete', verifyToken, async (req, res) => {
+router.delete('/delete', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const deletedUser = await user.delete({

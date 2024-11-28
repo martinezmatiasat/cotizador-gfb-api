@@ -1,8 +1,10 @@
-const { Router }        = require('express')
-const { PrismaClient }  = require('@prisma/client')
-const router            = Router()
-const prisma            = new PrismaClient()
-const compatibility     = prisma.compatibility
+const { Router } = require('express')
+const { PrismaClient } = require('@prisma/client')
+const router = Router()
+const { handleError } = require('../helpers')
+const { checkSession } = require('../middlewares')
+const prisma = new PrismaClient()
+const compatibility = prisma.compatibility
 
 // Get
 router.get('/get', (req, res) => {
@@ -10,15 +12,18 @@ router.get('/get', (req, res) => {
 })
 
 // Post
-router.post('/create', async(req, res) => {
-   //res.send('crear compatibilidades')
-   const { machineId, accessoryId } = req.fields
-   const result = await compatibility.create({
-      data: {
-         machineId, accessoryId
-      }
-   })
-   res.send(result)
+router.post('/create', checkSession, async (req, res) => {
+   try {
+      const { machineId, accessoryId } = req.fields
+      const result = await compatibility.create({
+         data: {
+            machineId, accessoryId
+         }
+      })
+      res.send(result)
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Put

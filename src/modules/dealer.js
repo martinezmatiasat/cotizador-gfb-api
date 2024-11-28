@@ -63,9 +63,9 @@ router.post('/create', upload.none(), async(req, res) => {
 })
 
 // Patch
-router.patch('/update/:id', upload.none(), async (req, res) => {
+router.patch('/update', upload.none(), async (req, res) => {
    try {
-      const { id } = req.params
+      const { id } = req.query
       const { name, surname, phone, email, town, province, company, other } = req.body
       const updatedDealer = await dealer.update({
          where: { id: parseInt(id, 10) },
