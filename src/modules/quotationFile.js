@@ -3,13 +3,13 @@ const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
-const { checkSession } = require('../middlewares')
+const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const quotationFile = prisma.quotationFile
 const nodemailer = require('nodemailer')
 
 // Get
-router.get('/get-by-quotation-number', checkSession, async (req, res) => {
+router.get('/get-by-quotation-number', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { quotationNumber } = req.query
       const quotationFile = await prisma.quotationFile.findUnique({
@@ -22,7 +22,7 @@ router.get('/get-by-quotation-number', checkSession, async (req, res) => {
 })
 
 // Post
-router.post('/create', checkSession, upload.single('file'), async (req, res) => {
+router.post('/create', checkSession, checkPermission(2), upload.single('file'), async (req, res) => {
    try {
       //const { quotationNumber } = req.body
       const quotationNumber = req.body.quotationNumber
@@ -76,7 +76,7 @@ router.post('/create', checkSession, upload.single('file'), async (req, res) => 
 })
 
 // Delete
-router.delete('/delete', checkSession, async (req, res) => {
+router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedQuotationFile = await quotationFile.delete({

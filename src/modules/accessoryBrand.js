@@ -3,12 +3,12 @@ const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
-const { checkSession } = require('../middlewares')
+const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const accessoryBrand = prisma.accessoryBrand
 
 // Get
-router.get('/get', checkSession, async (req, res) => {
+router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    try {
       const accessoryBrands = await accessoryBrand.findMany()
       res.json(accessoryBrands)
@@ -17,7 +17,7 @@ router.get('/get', checkSession, async (req, res) => {
    }
 })
 
-router.get('/get-by-name', checkSession, async (req, res) => {
+router.get('/get-by-name', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { name } = req.query
       const accessoryBrand = await prisma.accessoryBrand.findUnique({
@@ -29,7 +29,7 @@ router.get('/get-by-name', checkSession, async (req, res) => {
    }
 })
 
-router.get('/get-by-id', checkSession, async (req, res) => {
+router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { id } = req.query
       const accessoryBrand = await prisma.accessoryBrand.findUnique({
@@ -42,7 +42,7 @@ router.get('/get-by-id', checkSession, async (req, res) => {
 })
 
 // Post
-router.post('/create', checkSession, upload.none(), async(req, res) => {
+router.post('/create', checkSession, checkPermission(2), upload.none(), async(req, res) => {
    try {
       const { name } = req.body
       const savedAccessoryBrand = await accessoryBrand.create({
@@ -57,7 +57,7 @@ router.post('/create', checkSession, upload.none(), async(req, res) => {
 })
 
 // Patch
-router.patch('/update', checkSession, upload.none(), async (req, res) => {
+router.patch('/update', checkSession, checkPermission(3), upload.none(), async (req, res) => {
    try {
       const { id } = req.query
       const { name } = req.body
@@ -72,7 +72,7 @@ router.patch('/update', checkSession, upload.none(), async (req, res) => {
 })
 
 // Delete
-router.delete('/delete', checkSession, async (req, res) => {
+router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedAccessoryBrand = await accessoryBrand.delete({

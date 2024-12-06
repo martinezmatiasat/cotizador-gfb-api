@@ -3,7 +3,7 @@ const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
-const { checkSession } = require('../middlewares')
+const { checkSession, checkPermission } = require('../middlewares')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const prisma = new PrismaClient()
@@ -12,7 +12,7 @@ const permission = prisma.permission
 const appFunction = prisma.appFunction
 
 // Get
-router.get('/get', checkSession, async (req, res) => {
+router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    try {
       const users = await user.findMany()
       res.json(users)
@@ -21,7 +21,7 @@ router.get('/get', checkSession, async (req, res) => {
    }
 })
 
-router.get('/get-by-email', checkSession, async (req, res) => {
+router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { email } = req.query
       const user = await user.findUnique({
@@ -33,7 +33,7 @@ router.get('/get-by-email', checkSession, async (req, res) => {
    }
 })
 
-router.get('/get-by-id', checkSession, async (req, res) => {
+router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { id } = req.query
       const user = await user.findUnique({
@@ -56,7 +56,7 @@ router.get('/get-by-id', checkSession, async (req, res) => {
 })
 
 // Post
-router.post('/create', checkSession, upload.none(), async (req, res) => {
+router.post('/create', checkSession, checkPermission(2), upload.none(), async (req, res) => {
    try {
       const { name, surname, phone, email, password } = req.body
       const salt = bcrypt.genSaltSync(10)
@@ -139,7 +139,7 @@ router.post('/login', async (req, res) => {
 })
 
 // Patch
-router.patch('/update', checkSession, upload.none(), async (req, res) => {
+router.patch('/update', checkSession, checkPermission(3), upload.none(), async (req, res) => {
    try {
       const { id } = req.query
       const { name, surname, phone, email, password } = req.body
@@ -162,12 +162,8 @@ router.patch('/update', checkSession, upload.none(), async (req, res) => {
    }
 })
 
-/* router.patch('/update', checkPermission(3), async (req, res) => {
-   // Lógica para actualizar un usuario (requiere permiso de edición)
-}) */
-
 // Delete
-router.delete('/delete', checkSession, async (req, res) => {
+router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedUser = await user.delete({
