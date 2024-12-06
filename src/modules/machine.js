@@ -3,12 +3,13 @@ const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
+const { checkSession } = require('../middlewares')
 const prisma = new PrismaClient()
 const machine = prisma.machine
 const productImage = prisma.productImage
 
 // Get
-router.get('/get', async (req, res) => {
+router.get('/get', checkSession, async (req, res) => {
    try {
       const machines = await machine.findMany({
          include: { machine_brand: true }
@@ -19,7 +20,7 @@ router.get('/get', async (req, res) => {
    }
 })
 
-router.get('/get-by-id', async (req, res) => {
+router.get('/get-by-id', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const machine = await prisma.machine.findUnique({
@@ -32,7 +33,7 @@ router.get('/get-by-id', async (req, res) => {
    }
 })
 
-router.get('/get-by-model', async (req, res) => {
+router.get('/get-by-model', checkSession, async (req, res) => {
    try {
       const { model } = req.query
       const machine = await prisma.machine.findUnique({
@@ -44,7 +45,7 @@ router.get('/get-by-model', async (req, res) => {
    }
 })
 
-router.get('/get-by-brand', async (req, res) => {
+router.get('/get-by-brand', checkSession, async (req, res) => {
    try {
       const { brandId } = req.query
       const machine = await prisma.machine.findFirst({
@@ -57,7 +58,7 @@ router.get('/get-by-brand', async (req, res) => {
 })
 
 // Post
-router.post('/create', upload.single('file'), async (req, res) => {
+router.post('/create', checkSession, upload.single('file'), async (req, res) => {
    try {
       const { model, visibleName, description, price, stock, machineBrandId, weight, width, height,
          length, weightBox, widthBox, heightBox, lengthBox } = req.body
@@ -99,7 +100,7 @@ router.post('/create', upload.single('file'), async (req, res) => {
 })
 
 // Patch
-router.patch('/update', upload.single('file'), async (req, res) => {
+router.patch('/update', checkSession, upload.single('file'), async (req, res) => {
    try {
       const { id } = req.query
       const { model, visibleName, description, price, stock, machineBrandId, weight, width, height,
@@ -148,7 +149,7 @@ router.patch('/update', upload.single('file'), async (req, res) => {
 })
 
 // Delete
-router.delete('/delete', async (req, res) => {
+router.delete('/delete', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const deletedMachine = await machine.delete({

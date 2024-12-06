@@ -2,11 +2,12 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const router = Router()
 const { handleError } = require('../helpers')
+const { checkSession } = require('../middlewares')
 const prisma = new PrismaClient()
 const quotation = prisma.quotation
 
 // Get
-router.get('/get', async (req, res) => {
+router.get('/get', checkSession, async (req, res) => {
    try {
       const quotations = await quotation.findMany()
       res.json(quotations)
@@ -16,7 +17,7 @@ router.get('/get', async (req, res) => {
 })
 
 // Post
-router.post('/create', async (req, res) => {
+router.post('/create', checkSession, async (req, res) => {
    try {
       const { number, installPrice, trainingPrice, customerId } = req.body
       const createdQuotation = await quotation.create({
@@ -30,13 +31,8 @@ router.post('/create', async (req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar cotizaciones')
-})
-
 // Delete
-router.delete('/delete', async (req, res) => {
+router.delete('/delete', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const deletedQuotation = await quotation.delete({

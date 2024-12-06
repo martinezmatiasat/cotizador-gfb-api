@@ -1,12 +1,13 @@
 const { Router }        = require('express')
 const { PrismaClient }  = require('@prisma/client')
 const router            = Router()
-const { handleError } = require('../helpers')
+const { handleError }   = require('../helpers')
+const { checkSession }  = require('../middlewares')
 const prisma            = new PrismaClient()
 const permission        = prisma.permission
 
 // Get
-router.get('/get', async (req, res) => {
+router.get('/get', checkSession, async (req, res) => {
    try {
       const permissions = await permission.findMany({
          include: {
@@ -20,7 +21,7 @@ router.get('/get', async (req, res) => {
    }
 })
 
-router.get('/get-by-user', async (req, res) => {
+router.get('/get-by-user', checkSession, async (req, res) => {
    try {
       const { userId } = req.query
       const permissions = await permission.findMany({
@@ -37,7 +38,7 @@ router.get('/get-by-user', async (req, res) => {
 })
 
 // Post
-router.post('/create', async(req, res) => {
+router.post('/create', checkSession, async(req, res) => {
    const { level, roleId, appFunctionId } = req.fields
    const result = await permission.create({
       data: {

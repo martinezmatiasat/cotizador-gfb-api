@@ -3,12 +3,13 @@ const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
+const { checkSession } = require('../middlewares')
 const prisma = new PrismaClient()
 const program = prisma.program
 const productImage = prisma.productImage
 
 // Get
-router.get('/get', async (req, res) => {
+router.get('/get', checkSession, async (req, res) => {
    try {
       const programs = await program.findMany({
          include: {
@@ -21,7 +22,7 @@ router.get('/get', async (req, res) => {
    }
 })
 
-router.get('/get-by-id', async (req, res) => {
+router.get('/get-by-id', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const program = await prisma.program.findUnique({
@@ -34,7 +35,7 @@ router.get('/get-by-id', async (req, res) => {
    }
 })
 
-router.get('/get-by-name', async (req, res) => {
+router.get('/get-by-name', checkSession, async (req, res) => {
    try {
       const { name } = req.query
       const program = await prisma.program.findUnique({
@@ -47,7 +48,7 @@ router.get('/get-by-name', async (req, res) => {
 })
 
 // Post
-router.post('/create', upload.single('file'), async (req, res) => {
+router.post('/create', checkSession, upload.single('file'), async (req, res) => {
    try {
       const { name, visibleName, price, stock, description, programBrandId } = req.body
 
@@ -80,7 +81,7 @@ router.post('/create', upload.single('file'), async (req, res) => {
 })
 
 // Patch
-router.patch('/update', upload.single('file'), async (req, res) => {
+router.patch('/update', checkSession, upload.single('file'), async (req, res) => {
    try {
       const { id } = req.query
       const { name, visibleName, price, stock, description, programBrandId } = req.body
@@ -120,7 +121,7 @@ router.patch('/update', upload.single('file'), async (req, res) => {
 })
 
 // Delete
-router.delete('/delete', async (req, res) => {
+router.delete('/delete', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const deletedProgram = await program.delete({

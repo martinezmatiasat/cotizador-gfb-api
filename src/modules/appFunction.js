@@ -26,14 +26,4 @@ router.post('/create', checkSession, async (req, res) => {
    }
 })
 
-// Put
-router.put('/update', (req, res) => {
-   res.send('editar funciones de la app')
-})
-
-// Delete
-router.delete('/delete', (req, res) => {
-   res.send('borrar funciones de la app')
-})
-
 module.exports = router

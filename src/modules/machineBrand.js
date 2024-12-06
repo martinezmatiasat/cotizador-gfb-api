@@ -2,11 +2,13 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
+const { handleError } = require('../helpers')
+const { checkSession } = require('../middlewares')
 const prisma = new PrismaClient()
 const machineBrand = prisma.machineBrand
 
 // Get
-router.get('/get', async (req, res) => {
+router.get('/get', checkSession, async (req, res) => {
    try {
       const machineBrands = await machineBrand.findMany()
       res.json(machineBrands)
@@ -15,7 +17,7 @@ router.get('/get', async (req, res) => {
    }
 })
 
-router.get('/get-by-name', async (req, res) => {
+router.get('/get-by-name', checkSession, async (req, res) => {
    try {
       const { name } = req.query
       const machineBrand = await prisma.machineBrand.findUnique({
@@ -27,7 +29,7 @@ router.get('/get-by-name', async (req, res) => {
    }
 })
 
-router.get('/get-by-id', async (req, res) => {
+router.get('/get-by-id', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const machineBrand = await prisma.machineBrand.findUnique({
@@ -40,7 +42,7 @@ router.get('/get-by-id', async (req, res) => {
 })
 
 // Post
-router.post('/create', upload.none(), async(req, res) => {
+router.post('/create', checkSession, upload.none(), async(req, res) => {
    try {
       const { name } = req.body
       const savedMachineBrand = await machineBrand.create({
@@ -55,7 +57,7 @@ router.post('/create', upload.none(), async(req, res) => {
 })
 
 // Patch
-router.patch('/update', upload.none(), async (req, res) => {
+router.patch('/update', checkSession, upload.none(), async (req, res) => {
    try {
       const { id } = req.query
       const { name } = req.body
@@ -70,7 +72,7 @@ router.patch('/update', upload.none(), async (req, res) => {
 })
 
 // Delete
-router.delete('/delete', async (req, res) => {
+router.delete('/delete', checkSession, async (req, res) => {
    try {
       const { id } = req.query
       const deletedMachineBrand = await machineBrand.delete({

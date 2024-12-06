@@ -26,10 +26,10 @@ router.get('/get-by-id', checkSession, async (req, res) => {
       const { id } = req.query
       const accessory = await prisma.accessory.findUnique({
          where: { id: parseInt(id) },
-         include: { 
+         include: {
             productImage: true,
             compatibilities: true
-         },
+         }
       })
       res.json(accessory)
    } catch (error) {

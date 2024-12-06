@@ -4,7 +4,8 @@ const jwt = require('jsonwebtoken')
 
 // Middleware de verificación de sesión iniciada
 const checkSession = (req, res, next) => {
-   const token = req.headers['authorization']?.split(' ')[1]
+   const token = req.cookies['token']
+   
    if (!token) {
       return res.status(403).json({ message: 'Usuario no autenticado.' })
    }
