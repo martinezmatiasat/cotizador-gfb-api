@@ -1,10 +1,11 @@
-const { Router }        = require('express')
-const { PrismaClient }  = require('@prisma/client')
-const router            = Router()
-const { handleError }   = require('../helpers')
-const { checkSession, checkPermission }  = require('../middlewares')
-const prisma            = new PrismaClient()
-const permission        = prisma.permission
+const { Router } = require('express')
+const { PrismaClient } = require('@prisma/client')
+const upload = require('../../multer-config')
+const router = Router()
+const { handleError } = require('../helpers')
+const { checkSession, checkPermission } = require('../middlewares')
+const prisma = new PrismaClient()
+const permission = prisma.permission
 
 // Get
 router.get('/get', checkSession, checkPermission(1), async (req, res) => {
@@ -48,9 +49,27 @@ router.post('/create', checkSession, checkPermission(2), async (req, res) => {
    res.send(result)
 })
 
-// Put
-router.put('/update', checkSession, checkPermission(3), async (req, res) => {
-   res.send('editar permisos')
+// Patch
+router.patch('/update', checkSession, checkPermission(3), upload.none(), async (req, res) => {
+   try {
+      const { permissions } = req.body
+
+      const permissionUpdates = Object.entries(permissions).map(([id, level]) => ({
+         id: parseInt(id, 10), // ID del permiso
+         level: parseInt(level, 10), // Nivel del permiso
+      }))
+
+      for (const permission of permissionUpdates) {
+         await prisma.permission.update({
+            where: { id: permission.id },
+            data: { level: permission.level }
+         })
+      }
+
+      res.json({})
+   } catch (error) {
+      handleError(error, res)
+   }
 })
 
 // Delete

@@ -25,7 +25,10 @@ router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
       const { id } = req.query
       const machine = await prisma.machine.findUnique({
          where: { id: parseInt(id) },
-         include: { productImage: true }
+         include: {
+            machine_brand: true,
+            productImage: true
+         }
       })
       res.json(machine)
    } catch (error) {
@@ -60,17 +63,18 @@ router.get('/get-by-brand', checkSession, checkPermission(1), async (req, res) =
 // Post
 router.post('/create', checkSession, checkPermission(2), upload.single('file'), async (req, res) => {
    try {
-      const { model, visibleName, description, price, stock, machineBrandId, weight, width, height,
-         length, weightBox, widthBox, heightBox, lengthBox } = req.body
-      
+      const { model, visibleName, description, longDescription, price, stock, machineBrandId, weight,
+         width, height, length, weightBox, widthBox, heightBox, lengthBox } = req.body
+
       const savedMachine = await machine.create({
          data: {
-            model: model.toUpperCase().replace(/\s/g, ''), 
+            model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
             price: parseFloat(price),
             stock: parseInt(stock, 10),
-            description, 
-            machine_brand_id: parseInt(machineBrandId, 10), 
+            description,
+            long_description: longDescription,
+            machine_brand_id: parseInt(machineBrandId, 10),
             weight: parseFloat(weight),
             width: parseFloat(width),
             height: parseFloat(height),
@@ -103,18 +107,19 @@ router.post('/create', checkSession, checkPermission(2), upload.single('file'), 
 router.patch('/update', checkSession, checkPermission(3), upload.single('file'), async (req, res) => {
    try {
       const { id } = req.query
-      const { model, visibleName, description, price, stock, machineBrandId, weight, width, height,
-         length, weightBox, widthBox, heightBox, lengthBox } = req.body
-      
+      const { model, visibleName, description, longDescription, price, stock, machineBrandId, weight,
+         width, height, length, weightBox, widthBox, heightBox, lengthBox } = req.body
+
       const updatedMachine = await machine.update({
          where: { id: parseInt(id, 10) },
          data: {
-            model: model.toUpperCase().replace(/\s/g, ''), 
+            model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
             price: parseFloat(price),
             stock: parseInt(stock, 10),
-            description, 
-            machine_brand_id: parseInt(machineBrandId, 10), 
+            description,
+            long_description: longDescription,
+            machine_brand_id: parseInt(machineBrandId, 10),
             weight: parseFloat(weight),
             width: parseFloat(width),
             height: parseFloat(height),

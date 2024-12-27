@@ -13,7 +13,8 @@ model Machine {
    visible_name         String            @db.VarChar(40)
    price                Int
    stock                Int
-   description          String?           @db.VarChar(500)
+   description          String?           @db.VarChar(550)
+   long_description     String?           @db.VarChar(4000)
    machine_brand        MachineBrand      @relation(fields: [machine_brand_id], references: [id], onDelete: Restrict)
    machine_brand_id     Int
    compatibilities      Compatibility[]
@@ -40,7 +41,7 @@ model Accessory {
    visible_name         String            @db.VarChar(40)
    price                Int
    stock                Int
-   description          String?           @db.VarChar(500)
+   description          String?           @db.VarChar(255)
    accessory_brand      AccessoryBrand    @relation(fields: [accessory_brand_id], references: [id], onDelete: Restrict)
    accessory_brand_id   Int
    compatibilities      Compatibility[]
@@ -67,7 +68,7 @@ model Program {
    visible_name         String            @db.VarChar(40)
    price                Int
    stock                Int
-   description          String?           @db.VarChar(500)
+   description          String?           @db.VarChar(255)
    program_brand        ProgramBrand      @relation(fields: [program_brand_id], references: [id], onDelete: Restrict)
    program_brand_id     Int
    productImage         ProductImage?
@@ -99,6 +100,10 @@ model Quotation {
    customer_id          Int
    dealer               Dealer?           @relation(fields: [dealer_id], references: [id], onDelete: SetNull)
    dealer_id            Int?
+   user                 User?             @relation(fields: [user_id], references: [id], onDelete: SetNull)
+   user_id              Int?
+   email                String?           @db.VarChar(40)
+   alt_email            String?           @db.VarChar(40)
    created_at           DateTime          @default(now())
    quotationFile        QuotationFile?
 }
@@ -122,6 +127,8 @@ model Customer {
    province             String?           @db.VarChar(40)
    company              String?           @db.VarChar(40)
    other                String?           @db.VarChar(255)
+   user                 User?             @relation(fields: [user_id], references: [id], onDelete: SetNull)
+   user_id              Int?
    quotations           Quotation[]
 }
 
@@ -146,6 +153,8 @@ model User {
    email                String            @unique @db.VarChar(40)
    password             String            @db.VarChar(255)
    permissions          Permission[]
+   quotations           Quotation[]
+   customer             Customer[]
 }
 
 model AppFunction {

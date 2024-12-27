@@ -24,7 +24,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
 router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { email } = req.query
-      const user = await user.findUnique({
+      const user = await prisma.user.findUnique({
          where: { email: email }
       })
       res.json(user)
@@ -36,7 +36,7 @@ router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) =
 router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
    try {
       const { id } = req.query
-      const user = await user.findUnique({
+      const user = await prisma.user.findUnique({
          where: {
             id: parseInt(id),
          },
@@ -68,9 +68,10 @@ router.post('/create', checkSession, checkPermission(2), upload.none(), async (r
       })
       const appFunctions = await appFunction.findMany()
       for (const appFunction of appFunctions) {
+         const level = appFunction.name === 'Usuarios' ? 0 : 1
          await permission.create({
             data: {
-               user_id: savedUser.id, app_function_id: appFunction.id
+               user_id: savedUser.id, app_function_id: appFunction.id, level: level
             }
          })
       }
@@ -107,14 +108,14 @@ router.post('/login', async (req, res) => {
       }
 
       // Generar el token JWT
-      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '14h' })
+      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '11h' })
 
       // Configurar la cookie segura, inaccesible desde JavaScript
       res.cookie('token', token, {
          httpOnly: true,
          secure: true,
          sameSite: 'Strict',
-         maxAge: 14 * 60 * 60 * 1000
+         maxAge: 11 * 60 * 60 * 1000
       })
 
       // Estructurar la respuesta del usuario con permisos

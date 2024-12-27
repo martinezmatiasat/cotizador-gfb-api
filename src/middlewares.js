@@ -7,7 +7,7 @@ const checkSession = (req, res, next) => {
    const token = req.cookies['token']
    
    if (!token) {
-      return res.status(403).json({ message: 'Usuario no autenticado.' })
+      return res.status(401).json({ message: 'Usuario no autenticado.' })
    }
 
    jwt.verify(token, process.env.JWT_PASS, (err, decoded) => {
@@ -22,9 +22,9 @@ const checkSession = (req, res, next) => {
 // Middleware de verificación de permisos
 const checkPermission = (requiredLevel) => {
    return async (req, res, next) => {
-      const userId = req.user.id // Suponiendo que se ha autenticado y el ID está disponible en req.user
+      const userId = req.cookies.user['id']
       const appFunctionId = req.appFunctionId // Asegúrate de pasar el ID de la función a la ruta
-
+      console.log(req.appFunctionId)
       const userPermission = await prisma.permission.findFirst({
          where: {
             user_id: userId,
