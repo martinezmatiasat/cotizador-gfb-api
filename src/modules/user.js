@@ -10,9 +10,10 @@ const prisma = new PrismaClient()
 const user = prisma.user
 const permission = prisma.permission
 const appFunction = prisma.appFunction
+const appFunctionId = 10
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const users = await user.findMany()
       res.json(users)
@@ -21,7 +22,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-email', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { email } = req.query
       const user = await prisma.user.findUnique({
@@ -33,7 +34,7 @@ router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) =
    }
 })
 
-router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const user = await prisma.user.findUnique({
@@ -56,7 +57,7 @@ router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), upload.none(), async (req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.none(), async (req, res) => {
    try {
       const { name, surname, phone, email, password } = req.body
       const salt = bcrypt.genSaltSync(10)
@@ -140,7 +141,7 @@ router.post('/login', async (req, res) => {
 })
 
 // Patch
-router.patch('/update', checkSession, checkPermission(3), upload.none(), async (req, res) => {
+router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.none(), async (req, res) => {
    try {
       const { id } = req.query
       const { name, surname, phone, email, password } = req.body
@@ -164,7 +165,7 @@ router.patch('/update', checkSession, checkPermission(3), upload.none(), async (
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedUser = await user.delete({

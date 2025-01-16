@@ -7,9 +7,10 @@ const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const machine = prisma.machine
 const productImage = prisma.productImage
+const appFunctionId = 3
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const machines = await machine.findMany({
          include: { machine_brand: true }
@@ -20,7 +21,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const machine = await prisma.machine.findUnique({
@@ -36,7 +37,7 @@ router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-model', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-model', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { model } = req.query
       const machine = await prisma.machine.findUnique({
@@ -48,7 +49,7 @@ router.get('/get-by-model', checkSession, checkPermission(1), async (req, res) =
    }
 })
 
-router.get('/get-by-brand', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-brand', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { brandId } = req.query
       const machine = await prisma.machine.findFirst({
@@ -61,7 +62,7 @@ router.get('/get-by-brand', checkSession, checkPermission(1), async (req, res) =
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), upload.single('file'), async (req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.single('file'), async (req, res) => {
    try {
       const { model, visibleName, description, longDescription, price, stock, machineBrandId, weight,
          width, height, length, weightBox, widthBox, heightBox, lengthBox } = req.body
@@ -104,7 +105,7 @@ router.post('/create', checkSession, checkPermission(2), upload.single('file'), 
 })
 
 // Patch
-router.patch('/update', checkSession, checkPermission(3), upload.single('file'), async (req, res) => {
+router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.single('file'), async (req, res) => {
    try {
       const { id } = req.query
       const { model, visibleName, description, longDescription, price, stock, machineBrandId, weight,
@@ -154,7 +155,7 @@ router.patch('/update', checkSession, checkPermission(3), upload.single('file'),
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedMachine = await machine.delete({

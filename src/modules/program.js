@@ -7,9 +7,10 @@ const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const program = prisma.program
 const productImage = prisma.productImage
+const appFunctionId = 5
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const programs = await program.findMany({
          include: {
@@ -22,7 +23,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const program = await prisma.program.findUnique({
@@ -35,7 +36,7 @@ router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-name', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-name', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { name } = req.query
       const program = await prisma.program.findUnique({
@@ -48,7 +49,7 @@ router.get('/get-by-name', checkSession, checkPermission(1), async (req, res) =>
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), upload.single('file'), async (req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.single('file'), async (req, res) => {
    try {
       const { name, visibleName, price, stock, description, programBrandId } = req.body
 
@@ -81,7 +82,7 @@ router.post('/create', checkSession, checkPermission(2), upload.single('file'), 
 })
 
 // Patch
-router.patch('/update', checkSession, checkPermission(3), upload.single('file'), async (req, res) => {
+router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.single('file'), async (req, res) => {
    try {
       const { id } = req.query
       const { name, visibleName, price, stock, description, programBrandId } = req.body
@@ -121,7 +122,7 @@ router.patch('/update', checkSession, checkPermission(3), upload.single('file'),
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedProgram = await program.delete({

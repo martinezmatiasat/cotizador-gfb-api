@@ -8,9 +8,10 @@ const prisma = new PrismaClient()
 const accessory = prisma.accessory
 const productImage = prisma.productImage
 const compatibility = prisma.compatibility
+const appFunctionId = 4
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const accessories = await accessory.findMany({
          include: { accessory_brand: true }
@@ -21,7 +22,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const accessory = await prisma.accessory.findUnique({
@@ -37,7 +38,7 @@ router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-model', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-model', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { model } = req.query
       const accessory = await prisma.accessory.findUnique({
@@ -49,8 +50,29 @@ router.get('/get-by-model', checkSession, checkPermission(1), async (req, res) =
    }
 })
 
+router.get('/get-by-machine-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+   try {
+      const { machineId } = req.query
+      const accessories = await prisma.accessory.findMany({
+         where: {
+            compatibilities: {
+               some: {
+                  machine_id: parseInt(machineId, 10)
+               }
+            }
+         },
+         include: {
+            accessory_brand: true
+         }
+      })
+      res.json(accessories)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
 // Post
-router.post('/create', checkSession, checkPermission(2), upload.single('file'), async (req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.single('file'), async (req, res) => {
    try {
       const { model, visibleName, price, stock, description, accessoryBrandId } = req.body
       const machineIds = JSON.parse(req.body.machineIds)
@@ -93,7 +115,7 @@ router.post('/create', checkSession, checkPermission(2), upload.single('file'), 
 })
 
 // Patch
-router.patch('/update', checkSession, checkPermission(3), upload.single('file'), async (req, res) => {
+router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.single('file'), async (req, res) => {
    try {
       const { id } = req.query
       const { model, visibleName, price, stock, description, accessoryBrandId } = req.body
@@ -158,7 +180,7 @@ router.patch('/update', checkSession, checkPermission(3), upload.single('file'),
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedAccessory = await accessory.delete({

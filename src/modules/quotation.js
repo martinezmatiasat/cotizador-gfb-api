@@ -7,9 +7,10 @@ const upload = require('../../multer-config')
 const nodemailer = require('nodemailer')
 const prisma = new PrismaClient()
 const quotation = prisma.quotation
+const appFunctionId = 6
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const quotations = await quotation.findMany({
          include: { 
@@ -23,7 +24,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-user', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-user', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { userId } = req.query
       const quotations = await quotation.findMany({
@@ -42,7 +43,7 @@ router.get('/get-by-user', checkSession, checkPermission(1), async (req, res) =>
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), async (req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), async (req, res) => {
    try {
       const { quotationNumber, customerId, dealerId, userId, email, altEmail } = req.body
       const createdQuotation = await quotation.create({
@@ -62,7 +63,7 @@ router.post('/create', checkSession, checkPermission(2), async (req, res) => {
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedQuotation = await quotation.delete({

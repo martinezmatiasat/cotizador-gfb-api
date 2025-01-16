@@ -7,9 +7,10 @@ const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const quotationFile = prisma.quotationFile
 const nodemailer = require('nodemailer')
+const appFunctionId = 6
 
 // Get
-router.get('/get-by-quotation-number', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-quotation-number', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { quotationNumber } = req.query
       const quotationFile = await prisma.quotationFile.findUnique({
@@ -22,7 +23,7 @@ router.get('/get-by-quotation-number', checkSession, checkPermission(1), async (
 })
 
 // Devuelve el ultimo nro de cotizacion de esa fecha, 
-router.get('/get-by-date', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { currentDateFormatted } = req.query
       const prefix = currentDateFormatted; 
@@ -55,7 +56,7 @@ router.get('/get-by-date', checkSession, checkPermission(1), async (req, res) =>
 })
 
 // Post
-router.post('/send', checkSession, checkPermission(1), upload.single('file'), async (req, res) => {
+router.post('/send', checkSession,  checkPermission(appFunctionId, 1), upload.single('file'), async (req, res) => {
    try {
       const quotationNumber = req.body.quotationNumber
       //const emailList = req.body.emails.split(', ')
@@ -110,7 +111,7 @@ router.post('/send', checkSession, checkPermission(1), upload.single('file'), as
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedQuotationFile = await quotationFile.delete({

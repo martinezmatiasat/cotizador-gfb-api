@@ -6,9 +6,10 @@ const { handleError }   = require('../helpers')
 const { checkSession, checkPermission }  = require('../middlewares')
 const prisma            = new PrismaClient()
 const dealer            = prisma.dealer
+const appFunctionId = 2
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const dealers = await dealer.findMany()
       res.json(dealers)
@@ -17,7 +18,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-email', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { email } = req.query
       const dealer = await prisma.dealer.findUnique({
@@ -29,7 +30,7 @@ router.get('/get-by-email', checkSession, checkPermission(1), async (req, res) =
    }
 })
 
-router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const dealer = await prisma.dealer.findUnique({
@@ -42,7 +43,7 @@ router.get('/get-by-id', checkSession, checkPermission(1), async (req, res) => {
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), upload.none(), async(req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.none(), async(req, res) => {
    try {
       const { name, surname, phone, email, town, province, company, other } = req.body
       const savedDealer = await dealer.create({
@@ -64,7 +65,7 @@ router.post('/create', checkSession, checkPermission(2), upload.none(), async(re
 })
 
 // Patch
-router.patch('/update', checkSession, checkPermission(3), upload.none(), async (req, res) => {
+router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.none(), async (req, res) => {
    try {
       const { id } = req.query
       const { name, surname, phone, email, town, province, company, other } = req.body
@@ -88,7 +89,7 @@ router.patch('/update', checkSession, checkPermission(3), upload.none(), async (
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedDealer = await dealer.delete({

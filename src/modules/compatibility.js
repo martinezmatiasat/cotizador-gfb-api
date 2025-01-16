@@ -5,14 +5,15 @@ const { handleError } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const compatibility = prisma.compatibility
+const appFunctionId = 3
 
 // Get
-router.get('/get', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    res.send('obtener compatibilidades')
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), async (req, res) => {
+router.post('/create', checkSession,  checkPermission(appFunctionId, 2), async (req, res) => {
    try {
       const { machineId, accessoryId } = req.fields
       const result = await compatibility.create({
@@ -27,12 +28,12 @@ router.post('/create', checkSession, checkPermission(2), async (req, res) => {
 })
 
 // Put
-router.put('/update', checkSession, checkPermission(3), async (req, res) => {
+router.put('/update', checkSession,  checkPermission(appFunctionId, 3), async (req, res) => {
    res.send('editar compatibilidades')
 })
 
 // Delete
-router.delete('/delete', checkSession, checkPermission(4), async (req, res) => {
+router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    res.send('borrar compatibilidades')
 })
 

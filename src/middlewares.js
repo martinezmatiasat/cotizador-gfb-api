@@ -20,11 +20,11 @@ const checkSession = (req, res, next) => {
 }
 
 // Middleware de verificación de permisos
-const checkPermission = (requiredLevel) => {
+const checkPermission = (appFunctionId, requiredLevel) => {
    return async (req, res, next) => {
       const userId = req.cookies.user['id']
-      const appFunctionId = req.appFunctionId // Asegúrate de pasar el ID de la función a la ruta
-      console.log(req.appFunctionId)
+      //const appFunctionId = req.appFunctionId 
+      //console.log(req.appFunctionId) // Imprime undefined
       const userPermission = await prisma.permission.findFirst({
          where: {
             user_id: userId,
