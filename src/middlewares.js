@@ -2,7 +2,7 @@ const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
 const jwt = require('jsonwebtoken')
 
-// Middleware de verificación de sesión iniciada
+// Middleware de verificación de sesión activa
 const checkSession = (req, res, next) => {
    const token = req.cookies['token']
    
@@ -23,8 +23,7 @@ const checkSession = (req, res, next) => {
 const checkPermission = (appFunctionId, requiredLevel) => {
    return async (req, res, next) => {
       const userId = req.cookies.user['id']
-      //const appFunctionId = req.appFunctionId 
-      //console.log(req.appFunctionId) // Imprime undefined
+
       const userPermission = await prisma.permission.findFirst({
          where: {
             user_id: userId,

@@ -7,14 +7,15 @@ const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const quotationFile = prisma.quotationFile
 const nodemailer = require('nodemailer')
+const fs = require('fs')
 const appFunctionId = 6
 
 // Get
-router.get('/get-by-quotation-number', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-by-number', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { quotationNumber } = req.query
       const quotationFile = await prisma.quotationFile.findUnique({
-         where: { quotation_number: quotationNumber }
+         where: { quotation_number: parseInt(quotationNumber) }
       })
       res.json(quotationFile)
    } catch (error) {
@@ -26,12 +27,12 @@ router.get('/get-by-quotation-number', checkSession,  checkPermission(appFunctio
 router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { currentDateFormatted } = req.query
-      const prefix = currentDateFormatted; 
-      const prefixAsNumber = parseInt(prefix, 10); 
+      const prefix = currentDateFormatted
+      const prefixAsNumber = parseInt(prefix, 10)
 
       // Calcular el rango 
-      const lowerBound = prefixAsNumber * 100; 
-      const upperBound = (prefixAsNumber + 1) * 100 - 1; 
+      const lowerBound = prefixAsNumber * 100
+      const upperBound = (prefixAsNumber + 1) * 100 - 1
 
       // Utilizar el rango en una consulta de Prisma 
       const results = await prisma.quotationFile.findMany({ 
@@ -44,11 +45,11 @@ router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), asy
          orderBy: { 
             quotation_number: 'desc' 
          } 
-      });
+      })
 
       // Devolver el último número de cotización o un valor por defecto 
-      const lastQuotationNumber = results.length > 0 ? results[0].number : lowerBound
-
+      const lastQuotationNumber = results.length > 0 ? results[0].quotation_number : lowerBound
+      
       res.json(lastQuotationNumber)
    } catch (error) {
       handleError(error, res)
@@ -59,8 +60,7 @@ router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), asy
 router.post('/send', checkSession,  checkPermission(appFunctionId, 1), upload.single('file'), async (req, res) => {
    try {
       const quotationNumber = req.body.quotationNumber
-      //const emailList = req.body.emails.split(', ')
-      const emailList = req.body.email
+      const emailList = req.body.emails.split(', ')
       const file = req.file
 
       // Configurar el servicio de transporte de Nodemailer
@@ -72,39 +72,34 @@ router.post('/send', checkSession,  checkPermission(appFunctionId, 1), upload.si
          }
       })
 
-      // Opciones del correo
       const mailOptions = {
          from: 'grupofb@mail.com',
          to: emailList,
          subject: `Cotización ${quotationNumber}`,
-         text: 'Adjunto encontrarás la cotización solicitada.',
+         text: `Adjuntamos la cotización solicitada. Saludos.\n\nGrupo FB`,
          attachments: [
             {
                filename: file.originalname,
-               content: file.buffer
+               content: fs.readFileSync(file.path)
             }
          ]
       }
 
-      // Enviar el email a todos los destinatarios
       const sentEmail = await transporter.sendMail(mailOptions)
 
-      /* // Verificar si hubo correos rechazados
       if (sentEmail.rejected.length > 0) {
-         throw new Error(`Couldn't deliver email to: ${sentEmail.rejected.join(', ')}`)
+         throw new Error(`No se pudo enviar email a: ${sentEmail.rejected.join(', ')}`)
       }
 
       const savedQuotationFile = await quotationFile.create({
          data: {
-            name: fileName,
-            url: `/uploads/${fileName}`,
-            quotation_number: quotationNumber
+            name: file.originalname,
+            url: `/uploads/${file.filename}`,
+            quotation_number: parseInt(quotationNumber)
          }
       })
 
-      res.json(savedQuotationFile) */
-
-      res.status(200).json({ ...sentEmail })
+      res.json(savedQuotationFile)
    } catch (error) {
       handleError(error, res)
    }

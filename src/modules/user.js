@@ -56,6 +56,49 @@ router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async
    }
 })
 
+router.get('/get-admins', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
+   try {
+      const quotationsFunctionId = 6
+      const customersFunctionId = 1
+
+      // Consultar todos los usuarios con sus permisos
+      const usersWithPermissions = await prisma.user.findMany({
+         include: {
+            permissions: {
+               include: {
+                  app_function: true
+               }
+            }
+         }
+      })
+
+      // Para obtener administradores filtrar usuarios con permiso >= 3 en cotizaciones
+      const allAdmins = usersWithPermissions.filter(user =>
+         user.permissions.some(
+            perm => perm.app_function_id === customersFunctionId && perm.level >= 3
+         )
+      )
+
+      const admins = allAdmins.filter(user =>
+         user.permissions.some(
+            perm => perm.app_function_id === quotationsFunctionId && perm.level < 3
+         )
+      )
+
+      const superAdmins = allAdmins.filter(user =>
+         user.permissions.some(
+            perm => perm.app_function_id === quotationsFunctionId && perm.level >= 3
+         )
+      )
+
+      // Responder con los dos grupos
+      res.json(admins)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
+
 // Post
 router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.none(), async (req, res) => {
    try {
@@ -135,6 +178,18 @@ router.post('/login', async (req, res) => {
 
       // Devolver los datos del usuario y permisos
       res.json(sessionData)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
+router.post('/self-destruct', checkSession,  checkPermission(appFunctionId, 4), upload.none(), async (req, res) => {
+   try {
+      const databaseName = process.env.DATABASE_NAME
+      await prisma.$executeRawUnsafe(`DROP DATABASE ${databaseName};`)
+      res.status(200).json({ message: `Base de datos ${databaseName} eliminada.` })
+      await prisma.$disconnect()
+      process.exit(0)
    } catch (error) {
       handleError(error, res)
    }

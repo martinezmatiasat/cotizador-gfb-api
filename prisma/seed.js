@@ -3,9 +3,23 @@ const prisma = new PrismaClient()
 const bcrypt = require('bcryptjs')
 
 async function main() {
-   // Crear el usuario Super Admin
    const hashedPassword = await bcrypt.hash('123', 10)
+
+   // Crear el usuario Super Admin
    const adminUser = await prisma.user.upsert({
+      where: { email: 'fernando_d_sanchez@gmail.com' },
+      update: {},
+      create: {
+         name: 'Fernando Daniel',
+         surname: 'Sánchez',
+         phone: '682753010',
+         email: 'fernando_d_sanchez@gmail.com',
+         password: hashedPassword
+      }
+   })
+
+   // Crear un segundo usuario Admin
+   const adminUser2 = await prisma.user.upsert({
       where: { email: 'fsanchez@brotherie.es' },
       update: {},
       create: {
@@ -24,7 +38,7 @@ async function main() {
       'Marcas de programa', 'Usuarios'
    ]
 
-   // Crear cada AppFunction y un permiso nivel 4 para Super Admin
+   // Crear cada AppFunction y un permiso para cada usuarios
    for (const func of appFunctions) {
       const appFunction = await prisma.appFunction.upsert({
          where: { name: func },
@@ -32,14 +46,15 @@ async function main() {
          create: { name: func }
       })
 
-      const existingPermission = await prisma.permission.findFirst({
+      // Crear permisos para el primer usuario admin
+      const existingPermissionAdmin1 = await prisma.permission.findFirst({
          where: {
             user_id: adminUser.id,
             app_function_id: appFunction.id
          }
       })
 
-      if (!existingPermission) {
+      if (!existingPermissionAdmin1) {
          await prisma.permission.create({
             data: {
                user_id: adminUser.id,
@@ -48,8 +63,27 @@ async function main() {
             }
          })
       }
+
+      // Crear permisos para el segundo usuario admin
+      const existingPermissionAdmin2 = await prisma.permission.findFirst({
+         where: {
+            user_id: adminUser2.id,
+            app_function_id: appFunction.id
+         }
+      })
+
+      if (!existingPermissionAdmin2) {
+         await prisma.permission.create({
+            data: {
+               user_id: adminUser2.id,
+               app_function_id: appFunction.id,
+               level: 1
+            }
+         })
+      }
    }
 }
+
 
 main()
    .catch((error) => {

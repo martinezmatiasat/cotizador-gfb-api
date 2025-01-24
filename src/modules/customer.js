@@ -11,8 +11,14 @@ const appFunctionId = 1
 // Get
 router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
-      const customers = await customer.findMany()
-      res.json(customers)
+      const customers = await customer.findMany({
+         include: { user: true }
+      })
+      const processedCustomers = customers.map(c => ({
+         ...c,
+         userFullName: c.user ? `${c.user.name} ${c.user.surname}`.trim() : null
+      }))
+      res.json(processedCustomers)
    } catch (error) {
       handleError(error, res)
    }
@@ -45,7 +51,7 @@ router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async
 // Post
 router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.none(), async (req, res) => {
    try {
-      const { name, surname, phone, email, altEmail, town, province, company, other } = req.body
+      const { name, surname, phone, email, altEmail, town, province, company, other, userId } = req.body
       const savedCustomer = await customer.create({
          data: {
             name,
@@ -56,7 +62,8 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
             town,
             province,
             company,
-            other
+            other,
+            user_id: parseInt(userId)
          }
       })
       res.json(savedCustomer)
