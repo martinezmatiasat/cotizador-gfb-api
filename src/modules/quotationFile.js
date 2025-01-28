@@ -11,7 +11,7 @@ const fs = require('fs')
 const appFunctionId = 6
 
 // Get
-router.get('/get-by-number', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-by-number', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { quotationNumber } = req.query
       const quotationFile = await prisma.quotationFile.findUnique({
@@ -24,7 +24,7 @@ router.get('/get-by-number', checkSession,  checkPermission(appFunctionId, 1), a
 })
 
 // Devuelve el ultimo nro de cotizacion de esa fecha, 
-router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-by-date', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { currentDateFormatted } = req.query
       const prefix = currentDateFormatted
@@ -35,21 +35,21 @@ router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), asy
       const upperBound = (prefixAsNumber + 1) * 100 - 1
 
       // Utilizar el rango en una consulta de Prisma 
-      const results = await prisma.quotationFile.findMany({ 
-         where: { 
-            quotation_number: { 
+      const results = await prisma.quotationFile.findMany({
+         where: {
+            quotation_number: {
                gte: lowerBound, // mayor o igual al límite inferior 
                lte: upperBound // menor o igual al límite superior 
-            } 
-         }, 
-         orderBy: { 
-            quotation_number: 'desc' 
-         } 
+            }
+         },
+         orderBy: {
+            quotation_number: 'desc'
+         }
       })
 
       // Devolver el último número de cotización o un valor por defecto 
       const lastQuotationNumber = results.length > 0 ? results[0].quotation_number : lowerBound
-      
+
       res.json(lastQuotationNumber)
    } catch (error) {
       handleError(error, res)
@@ -57,39 +57,43 @@ router.get('/get-by-date', checkSession,  checkPermission(appFunctionId, 1), asy
 })
 
 // Post
-router.post('/send', checkSession,  checkPermission(appFunctionId, 1), upload.single('file'), async (req, res) => {
+router.post('/send', checkSession, checkPermission(appFunctionId, 1), upload.single('file'), async (req, res) => {
    try {
       const quotationNumber = req.body.quotationNumber
       const emailList = req.body.emails.split(', ')
       const file = req.file
+      const userFullName = req.body.userFullName
+      const userEmail = req.body.userEmail
+      const userPhone = req.body.userPhone
 
-      // Configurar el servicio de transporte de Nodemailer
+      let emailText = `Adjunto la cotización solicitada. Ante cualquier duda, por favor no responder a este correo sino a ${userEmail}`
+
+      if (userPhone) emailText += ` o bien llamar al ${userPhone}`
+      
+      emailText += `. Saludos.\n\n${userFullName}\nGrupo FB`
+
       const transporter = nodemailer.createTransport({
-         service: 'gmail', // O tu proveedor de servicios de correo electrónico
+         host: 'smtp.office365.com',
+         port: 587,
+         secure: false, // Cambiar a true solo si se usa el puerto 465
          auth: {
-            user: 'martinezmatiasat@gmail.com',
-            pass: 'ecmm azfx qgnz gtqx', // Contraseña de aplicación creada desde google
+            user: 'ofertas@brotherie.es',
+            pass: '2028Maquinaria#' // Contraseña o contraseña de aplicación
          }
       })
 
-      const mailOptions = {
-         from: 'grupofb@mail.com',
+      const sentEmail = await transporter.sendMail({
+         from: 'ofertas@brotherie.es',
          to: emailList,
          subject: `Cotización ${quotationNumber}`,
-         text: `Adjuntamos la cotización solicitada. Saludos.\n\nGrupo FB`,
+         text: emailText,
          attachments: [
             {
                filename: file.originalname,
                content: fs.readFileSync(file.path)
             }
          ]
-      }
-
-      const sentEmail = await transporter.sendMail(mailOptions)
-
-      if (sentEmail.rejected.length > 0) {
-         throw new Error(`No se pudo enviar email a: ${sentEmail.rejected.join(', ')}`)
-      }
+      })
 
       const savedQuotationFile = await quotationFile.create({
          data: {
@@ -99,6 +103,10 @@ router.post('/send', checkSession,  checkPermission(appFunctionId, 1), upload.si
          }
       })
 
+      if (sentEmail.rejected.length > 0) {
+         res.json(`No se pudo enviar email a: ${sentEmail.rejected.join(', ')}`)
+      }
+
       res.json(savedQuotationFile)
    } catch (error) {
       handleError(error, res)
@@ -106,7 +114,7 @@ router.post('/send', checkSession,  checkPermission(appFunctionId, 1), upload.si
 })
 
 // Delete
-router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
+router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedQuotationFile = await quotationFile.delete({

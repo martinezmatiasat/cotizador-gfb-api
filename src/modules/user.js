@@ -168,7 +168,8 @@ router.post('/login', async (req, res) => {
             id: existingUser.id,
             name: existingUser.name,
             surname: existingUser.surname,
-            email: existingUser.email
+            email: existingUser.email,
+            phone: existingUser.phone
          },
          permissions: existingUser.permissions.map(permission => ({
             appFunctionName: permission.app_function.name,

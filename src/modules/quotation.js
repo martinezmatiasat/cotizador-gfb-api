@@ -4,8 +4,11 @@ const upload = require('../../multer-config')
 const router = Router()
 const { handleError } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
+const path = require('path')
+const fs = require('fs')
 const prisma = new PrismaClient()
 const quotation = prisma.quotation
+const quotationFile = prisma.quotationFile
 const appFunctionId = 6
 
 // Get
@@ -99,9 +102,34 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
-      const deletedQuotation = await quotation.delete({
-         where: { id: parseInt(id) }
+
+      const quotationToDelete = await quotation.findUnique({
+         where: { id: parseInt(id) },
+         include: { quotationFile: true }
       })
+
+      if (!quotationToDelete) {
+         return res.status(404).json({ error: 'Cotización no encontrada' })
+      }
+
+      if (quotationToDelete.quotationFile) {
+         await quotationFile.delete({
+            where: { quotation_number: quotationToDelete.number }
+         })
+
+         const filePath = path.join(__dirname, '..', quotationToDelete.quotationFile.url)
+
+         fs.unlink(filePath, (err) => {
+            if (err) {
+               console.error(`Error al eliminar el archivo: ${err.message}`)
+            }
+         })
+      }
+
+      const deletedQuotation = await quotation.delete({
+         where: { id: parseInt(id) },
+      })
+
       res.json(deletedQuotation)
    } catch (error) {
       handleError(error, res)
