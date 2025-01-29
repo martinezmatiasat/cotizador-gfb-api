@@ -1,3 +1,4 @@
+require('dotenv').config()
 const express           = require('express')
 const cors              = require('cors')
 const cookieParser      = require('cookie-parser')
@@ -17,9 +18,8 @@ const quotation         = require('./src/modules/quotation')
 const quotationFile     = require('./src/modules/quotationFile')
 const user              = require('./src/modules/user')
 const app               = express()
-const port              = 3000
 
-app.use(cors({ origin: 'http://localhost:8080', credentials: true }))
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
@@ -39,4 +39,4 @@ app.use('/api/quotation',     quotation)
 app.use('/api/quotation-file',quotationFile)
 app.use('/api/user',          user)
 
-app.listen(port, () => console.log(`Server ready at: http://localhost:${port}`))
+app.listen(process.env.PORT, () => console.log(`Server ready at port ${process.env.PORT}`))
