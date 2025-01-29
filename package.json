@@ -5,7 +5,8 @@
    "main": "index.js",
    "scripts": {
       "test": "echo \"Error: no test specified\" && exit 1",
-      "serve": "nodemon index"
+      "serve": "nodemon index",
+      "migrate-deploy": "prisma migrate deploy"
    },
    "keywords": [],
    "author": "",
