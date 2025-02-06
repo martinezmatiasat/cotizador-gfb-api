@@ -7,13 +7,13 @@ async function main() {
 
    // Crear el usuario Super Admin
    const adminUser = await prisma.user.upsert({
-      where: { email: 'fernando_d_sanchez@gmail.com' },
+      where: { email: 'fernando_d_sanchez@hotmail.com' },
       update: {},
       create: {
          name: 'Fernando Daniel',
          surname: 'Sánchez',
          phone: '682753010',
-         email: 'fernando_d_sanchez@gmail.com',
+         email: 'fernando_d_sanchez@hotmail.com',
          password: hashedPassword
       }
    })
