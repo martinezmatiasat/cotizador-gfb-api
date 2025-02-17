@@ -154,11 +154,11 @@ router.post('/login', async (req, res) => {
       // Generar el token JWT
       const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '11h' })
 
-      // Configurar la cookie segura, inaccesible desde JavaScript
+      // Configuración de cookie
       res.cookie('token', token, {
          httpOnly: true,
-         secure: true,
-         sameSite: 'Strict',
+         domain: process.env.COOKIE_DOMAIN || 'localhost',
+         sameSite: 'Lax',
          maxAge: 11 * 60 * 60 * 1000
       })
 

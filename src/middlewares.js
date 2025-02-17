@@ -22,19 +22,29 @@ const checkSession = (req, res, next) => {
 // Middleware de verificación de permisos
 const checkPermission = (appFunctionId, requiredLevel) => {
    return async (req, res, next) => {
-      const userId = req.cookies.user['id']
+      const userId = req.userId
 
-      const userPermission = await prisma.permission.findFirst({
-         where: {
-            user_id: userId,
-            app_function_id: appFunctionId
-         }
-      })
-
-      if (!userPermission || userPermission.level < requiredLevel) {
-         return res.status(403).json({ message: 'No tiene permisos suficientes para acceder a este recurso.' })
+      if (!userId) {
+         return res.status(401).json({ message: 'Usuario no autenticado.' })
       }
-      next()
+
+      try {
+         const userPermission = await prisma.permission.findFirst({
+            where: {
+               user_id: userId,
+               app_function_id: appFunctionId
+            }
+         })
+
+         if (!userPermission || userPermission.level < requiredLevel) {
+            return res.status(403).json({ message: 'No tiene permisos suficientes para acceder a este recurso.' })
+         }
+
+         next()
+      } catch (error) {
+         console.error('Error al verificar permisos:', error)
+         return res.status(500).json({ message: 'Error del servidor al verificar permisos.' })
+      }
    }
 }
 
