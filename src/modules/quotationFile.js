@@ -66,11 +66,15 @@ router.post('/send', checkSession, checkPermission(appFunctionId, 1), upload.sin
       const userEmail = req.body.userEmail
       const userPhone = req.body.userPhone
 
-      let emailText = `Adjunto la cotización solicitada. Ante cualquier duda, por favor no responder a este correo sino a ${userEmail}`
+      const savedQuotationFile = await quotationFile.create({
+         data: {
+            name: file.originalname,
+            url: `/uploads/${file.filename}`,
+            quotation_number: parseInt(quotationNumber)
+         }
+      })
 
-      if (userPhone) emailText += ` o bien llamar al ${userPhone}`
-      
-      emailText += `. Saludos.\n\n${userFullName}\nGrupo FB`
+      let emailText = `Adjuntamos la oferta solicitada.\nAnte cualquier duda puedes hablar con ${userFullName} telefónicamente al ${userPhone}, o bien escribirle un correo a ${userEmail}.\n\nEsperando que sea todo de su interés.\nQuedamos a la espera de sus noticias.\n\nSaluda Atte.\n\nDepartamento Comercial\nMvl: +34 682753010 (MOVIL COMERCIAL).\nwww.grupofb.es\nGrupo FB Maquinaria S.A.\nTLF +34 963 597 199`
 
       const transporter = nodemailer.createTransport({
          host: 'smtp.office365.com',
@@ -95,16 +99,8 @@ router.post('/send', checkSession, checkPermission(appFunctionId, 1), upload.sin
          ]
       })
 
-      const savedQuotationFile = await quotationFile.create({
-         data: {
-            name: file.originalname,
-            url: `/uploads/${file.filename}`,
-            quotation_number: parseInt(quotationNumber)
-         }
-      })
-
       if (sentEmail.rejected.length > 0) {
-         res.json(`No se pudo enviar email a: ${sentEmail.rejected.join(', ')}`)
+         throw new Error(`No se pudo enviar email a: ${sentEmail.rejected.join(', ')}`)
       }
 
       res.json(savedQuotationFile)

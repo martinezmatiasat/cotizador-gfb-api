@@ -81,17 +81,16 @@ router.get('/get-admins', checkSession, checkPermission(appFunctionId, 1), async
 
       const admins = allAdmins.filter(user =>
          user.permissions.some(
-            perm => perm.app_function_id === quotationsFunctionId && perm.level < 3
+            perm => perm.app_function_id == quotationsFunctionId && perm.level <= 3
          )
       )
 
-      const superAdmins = allAdmins.filter(user =>
+      /* const superAdmins = allAdmins.filter(user =>
          user.permissions.some(
-            perm => perm.app_function_id === quotationsFunctionId && perm.level >= 3
+            perm => perm.app_function_id == appFunctionId && perm.level >= 1
          )
-      )
+      ) */
 
-      // Responder con los dos grupos
       res.json(admins)
    } catch (error) {
       handleError(error, res)
