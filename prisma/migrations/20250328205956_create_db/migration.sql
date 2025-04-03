@@ -107,6 +107,7 @@ CREATE TABLE `Quotation` (
     `sold` BOOLEAN NOT NULL DEFAULT false,
     `customer_id` INTEGER NOT NULL,
     `dealer_id` INTEGER NULL,
+    `dealer_2_id` INTEGER NULL,
     `user_id` INTEGER NULL,
     `email` VARCHAR(40) NULL,
     `alt_email` VARCHAR(40) NULL,
@@ -132,6 +133,10 @@ CREATE TABLE `Customer` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(40) NOT NULL,
     `surname` VARCHAR(40) NULL,
+    `is_dsm` BOOLEAN NOT NULL DEFAULT false,
+    `is_ipm` BOOLEAN NOT NULL DEFAULT false,
+    `is_emb` BOOLEAN NOT NULL DEFAULT false,
+    `is_ism` BOOLEAN NOT NULL DEFAULT false,
     `phone` VARCHAR(40) NULL,
     `email` VARCHAR(40) NOT NULL,
     `alt_email` VARCHAR(40) NULL,
@@ -150,6 +155,10 @@ CREATE TABLE `Dealer` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(40) NOT NULL,
     `surname` VARCHAR(40) NULL,
+    `is_dsm` BOOLEAN NOT NULL DEFAULT false,
+    `is_ipm` BOOLEAN NOT NULL DEFAULT false,
+    `is_emb` BOOLEAN NOT NULL DEFAULT false,
+    `is_ism` BOOLEAN NOT NULL DEFAULT false,
     `phone` VARCHAR(40) NULL,
     `email` VARCHAR(40) NOT NULL,
     `town` VARCHAR(40) NULL,
@@ -222,6 +231,9 @@ ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_customer_id_fkey` FOREIGN KEY 
 
 -- AddForeignKey
 ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_dealer_id_fkey` FOREIGN KEY (`dealer_id`) REFERENCES `Dealer`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_dealer_2_id_fkey` FOREIGN KEY (`dealer_2_id`) REFERENCES `Dealer`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;

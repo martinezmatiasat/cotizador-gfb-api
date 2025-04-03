@@ -98,8 +98,10 @@ model Quotation {
    sold                 Boolean           @default(false)
    customer             Customer          @relation(fields: [customer_id], references: [id], onDelete: Cascade)
    customer_id          Int
-   dealer               Dealer?           @relation(fields: [dealer_id], references: [id], onDelete: SetNull)
+   dealer               Dealer?           @relation(name: "Dealer1", fields: [dealer_id], references: [id], onDelete: SetNull)
    dealer_id            Int?
+   dealer_2             Dealer?           @relation(name: "Dealer2", fields: [dealer_2_id], references: [id], onDelete: SetNull)
+   dealer_2_id          Int?
    user                 User?             @relation(fields: [user_id], references: [id], onDelete: SetNull)
    user_id              Int?
    email                String?           @db.VarChar(40)
@@ -120,6 +122,10 @@ model Customer {
    id                   Int               @id @default(autoincrement())
    name                 String            @db.VarChar(40)
    surname              String?           @db.VarChar(40)
+   is_dsm               Boolean           @default(false)
+   is_ipm               Boolean           @default(false)
+   is_emb               Boolean           @default(false)
+   is_ism               Boolean           @default(false)
    phone                String?           @db.VarChar(40)
    email                String            @unique @db.VarChar(40)
    alt_email            String?           @db.VarChar(40)
@@ -136,13 +142,18 @@ model Dealer {
    id                   Int               @id @default(autoincrement())
    name                 String            @db.VarChar(40)
    surname              String?           @db.VarChar(40)
+   is_dsm               Boolean           @default(false)
+   is_ipm               Boolean           @default(false)
+   is_emb               Boolean           @default(false)
+   is_ism               Boolean           @default(false)
    phone                String?           @db.VarChar(40)
    email                String            @unique @db.VarChar(40)
    town                 String?           @db.VarChar(40)
    province             String?           @db.VarChar(40)
    company              String?           @db.VarChar(40)
    other                String?           @db.VarChar(255)
-   quotations           Quotation[]
+   quotations1          Quotation[]       @relation(name: "Dealer1")
+   quotations2          Quotation[]       @relation(name: "Dealer2")
 }
 
 model User {
