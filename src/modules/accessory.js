@@ -16,6 +16,7 @@ router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req,
       const accessories = await accessory.findMany({
          include: { accessory_brand: true }
       })
+      console.log(accessories[0].price)
       res.json(accessories)
    } catch (error) {
       handleError(error, res)
@@ -76,6 +77,7 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
    try {
       const { model, visibleName, price, stock, description, accessoryBrandId } = req.body
       const machineIds = JSON.parse(req.body.machineIds)
+
       const savedAccessory = await accessory.create({
          data: {
             model: model.toUpperCase().replace(/\s/g, ''),
@@ -136,6 +138,7 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 
       // Si se ha enviado una nueva imagen, actualizarla
       if (req.file) {
+
          // Primero eliminamos la imagen anterior si existe
          await productImage.deleteMany({
             where: {
@@ -155,6 +158,7 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 
       // Actualizar la tabla de compatibilidad
       if (machineIds) {
+         
          // Primero eliminamos las compatibilidades anteriores
          await compatibility.deleteMany({
             where: {

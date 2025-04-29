@@ -3,7 +3,7 @@ CREATE TABLE `Machine` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `model` VARCHAR(40) NOT NULL,
     `visible_name` VARCHAR(40) NOT NULL,
-    `price` INTEGER NOT NULL,
+    `price` FLOAT NOT NULL,
     `stock` INTEGER NOT NULL,
     `description` VARCHAR(550) NULL,
     `long_description` VARCHAR(4000) NULL,
@@ -35,7 +35,7 @@ CREATE TABLE `Accessory` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `model` VARCHAR(40) NOT NULL,
     `visible_name` VARCHAR(40) NOT NULL,
-    `price` INTEGER NOT NULL,
+    `price` FLOAT NOT NULL,
     `stock` INTEGER NOT NULL,
     `description` VARCHAR(255) NULL,
     `accessory_brand_id` INTEGER NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE `Program` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(40) NOT NULL,
     `visible_name` VARCHAR(40) NOT NULL,
-    `price` INTEGER NOT NULL,
+    `price` FLOAT NOT NULL,
     `stock` INTEGER NOT NULL,
     `description` VARCHAR(255) NULL,
     `program_brand_id` INTEGER NOT NULL,
@@ -107,7 +107,6 @@ CREATE TABLE `Quotation` (
     `sold` BOOLEAN NOT NULL DEFAULT false,
     `customer_id` INTEGER NOT NULL,
     `dealer_id` INTEGER NULL,
-    `dealer_2_id` INTEGER NULL,
     `user_id` INTEGER NULL,
     `email` VARCHAR(40) NULL,
     `alt_email` VARCHAR(40) NULL,
@@ -231,9 +230,6 @@ ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_customer_id_fkey` FOREIGN KEY 
 
 -- AddForeignKey
 ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_dealer_id_fkey` FOREIGN KEY (`dealer_id`) REFERENCES `Dealer`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_dealer_2_id_fkey` FOREIGN KEY (`dealer_2_id`) REFERENCES `Dealer`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Quotation` ADD CONSTRAINT `Quotation_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;

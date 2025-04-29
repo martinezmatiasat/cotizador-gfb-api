@@ -49,18 +49,6 @@ router.get('/get-by-model', checkSession,  checkPermission(appFunctionId, 1), as
    }
 })
 
-router.get('/get-by-brand', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
-   try {
-      const { brandId } = req.query
-      const machine = await prisma.machine.findFirst({
-         where: { machine_brand_id: parseInt(brandId) }
-      })
-      res.json(machine)
-   } catch (error) {
-      handleError(error, res)
-   }
-})
-
 // Post
 router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.single('file'), async (req, res) => {
    try {
@@ -138,7 +126,6 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
                machine_id: updatedMachine.id
             }
          })
-
          await productImage.create({
             data: {
                name: req.file.originalname,

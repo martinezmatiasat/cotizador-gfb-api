@@ -11,7 +11,7 @@ model Machine {
    id                   Int               @id @default(autoincrement())
    model                String            @unique @db.VarChar(40)
    visible_name         String            @db.VarChar(40)
-   price                Int
+   price                Float             @db.Float
    stock                Int
    description          String?           @db.VarChar(550)
    long_description     String?           @db.VarChar(4000)
@@ -39,7 +39,7 @@ model Accessory {
    id                   Int               @id @default(autoincrement())
    model                String            @unique @db.VarChar(40)
    visible_name         String            @db.VarChar(40)
-   price                Int
+   price                Float             @db.Float
    stock                Int
    description          String?           @db.VarChar(255)
    accessory_brand      AccessoryBrand    @relation(fields: [accessory_brand_id], references: [id], onDelete: Restrict)
@@ -66,7 +66,7 @@ model Program {
    id                   Int               @id @default(autoincrement())
    name                 String            @unique @db.VarChar(40)
    visible_name         String            @db.VarChar(40)
-   price                Int
+   price                Float             @db.Float
    stock                Int
    description          String?           @db.VarChar(255)
    program_brand        ProgramBrand      @relation(fields: [program_brand_id], references: [id], onDelete: Restrict)
@@ -98,10 +98,8 @@ model Quotation {
    sold                 Boolean           @default(false)
    customer             Customer          @relation(fields: [customer_id], references: [id], onDelete: Cascade)
    customer_id          Int
-   dealer               Dealer?           @relation(name: "Dealer1", fields: [dealer_id], references: [id], onDelete: SetNull)
+   dealer               Dealer?           @relation(fields: [dealer_id], references: [id], onDelete: SetNull)
    dealer_id            Int?
-   dealer_2             Dealer?           @relation(name: "Dealer2", fields: [dealer_2_id], references: [id], onDelete: SetNull)
-   dealer_2_id          Int?
    user                 User?             @relation(fields: [user_id], references: [id], onDelete: SetNull)
    user_id              Int?
    email                String?           @db.VarChar(40)
@@ -152,8 +150,7 @@ model Dealer {
    province             String?           @db.VarChar(40)
    company              String?           @db.VarChar(40)
    other                String?           @db.VarChar(255)
-   quotations1          Quotation[]       @relation(name: "Dealer1")
-   quotations2          Quotation[]       @relation(name: "Dealer2")
+   quotations           Quotation[]
 }
 
 model User {

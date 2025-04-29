@@ -8,4 +8,6 @@ const handleError = (error, res) => {
    }
 }
 
-module.exports = { handleError }
+const formatDecimal = val => val != null ? val.toFixed(2) : null
+
+module.exports = { handleError, formatDecimal }

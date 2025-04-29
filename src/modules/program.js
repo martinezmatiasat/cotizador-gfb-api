@@ -13,9 +13,7 @@ const appFunctionId = 5
 router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const programs = await program.findMany({
-         include: {
-            program_brand: true
-         },
+         include: { program_brand: true }
       })
       res.json(programs)
    } catch (error) {
@@ -57,7 +55,7 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
          data: {
             name: name.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseInt(price, 10),
+            price: parseFloat(price),
             stock: parseInt(stock, 10),
             description,
             program_brand_id: parseInt(programBrandId, 10)
@@ -92,7 +90,7 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
          data: {
             name: name.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseInt(price, 10),
+            price: parseFloat(price),
             stock: parseInt(stock, 10),
             description,
             program_brand_id: parseInt(programBrandId, 10)
@@ -105,7 +103,6 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
                program_id: updatedProgram.id
             }
          })
-
          await productImage.create({
             data: {
                name: req.file.originalname,
