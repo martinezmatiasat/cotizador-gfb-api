@@ -45,7 +45,7 @@ router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async
 // Post
 router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.none(), async(req, res) => {
    try {
-      const { name, surname, phone, email, town, province, company, other } = req.body
+      const { name, surname, phone, email, town, province, company, isDsm, isEmb, isIpm, isIsm, other } = req.body
       const savedDealer = await dealer.create({
          data: {
             name,
@@ -55,6 +55,10 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
             town,
             province,
             company,
+            is_dsm: isDsm == 'true' ? true : false,
+            is_emb: isEmb == 'true' ? true : false,
+            is_ipm: isIpm == 'true' ? true : false,
+            is_ism: isIsm == 'true' ? true : false,
             other
          }
       })
@@ -68,7 +72,7 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
 router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.none(), async (req, res) => {
    try {
       const { id } = req.query
-      const { name, surname, phone, email, town, province, company, other } = req.body
+      const { name, surname, phone, email, town, province, company, isDsm, isEmb, isIpm, isIsm, other } = req.body
       const updatedDealer = await dealer.update({
          where: { id: parseInt(id, 10) },
          data: {
@@ -79,6 +83,10 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
             town,
             province,
             company,
+            is_dsm: isDsm == 'true' ? true : false,
+            is_emb: isEmb == 'true' ? true : false,
+            is_ipm: isIpm == 'true' ? true : false,
+            is_ism: isIsm == 'true' ? true : false,
             other
          }
       })

@@ -2,7 +2,7 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
-const { handleError } = require('../helpers')
+const { handleError, toNullableFloat, toNullableInt } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const accessory = prisma.accessory
@@ -16,28 +16,37 @@ router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req,
       const accessories = await accessory.findMany({
          include: { accessory_brand: true }
       })
-      console.log(accessories[0].price)
       res.json(accessories)
    } catch (error) {
       handleError(error, res)
    }
 })
 
-router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-by-id', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const accessory = await prisma.accessory.findUnique({
          where: { id: parseInt(id) },
          include: {
             productImage: true,
-            compatibilities: true
+            compatibilities: {
+               include: {
+                  machine: true
+               }
+            }
          }
       })
+      if (accessory) {
+         accessory.compatibleMachines = accessory.compatibilities.map(c => c.machine)
+         delete accessory.compatibilities
+      }
+      console.log(accessory)
       res.json(accessory)
    } catch (error) {
       handleError(error, res)
    }
 })
+
 
 router.get('/get-by-model', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
@@ -82,8 +91,8 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
          data: {
             model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseFloat(price),
-            stock: parseInt(stock, 10),
+            price: toNullableFloat(price),
+            stock: toNullableInt(stock),
             description,
             accessory_brand_id: parseInt(accessoryBrandId, 10)
          }
@@ -101,10 +110,10 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
       }
 
       // Guardar registro en tabla compatibility con id de accesorio guardado e id de maquina seleccionada
-      for (const id of machineIds) {
+      for (const machineId of machineIds) {
          await compatibility.create({
             data: {
-               machine_id: parseInt(id, 10),
+               machine_id: parseInt(machineId, 10),
                accessory_id: savedAccessory.id
             }
          })
@@ -129,8 +138,8 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
          data: {
             model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseFloat(price),
-            stock: parseInt(stock, 10),
+            price: toNullableFloat(price),
+            stock: toNullableInt(stock),
             description,
             accessory_brand_id: parseInt(accessoryBrandId, 10)
          }

@@ -2,7 +2,7 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
-const { handleError } = require('../helpers')
+const { handleError, toNullableFloat, toNullableInt } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const machine = prisma.machine
@@ -59,19 +59,19 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
          data: {
             model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseFloat(price),
-            stock: parseInt(stock, 10),
+            price: toNullableFloat(price),
+            stock: toNullableInt(stock),
             description,
             long_description: longDescription,
-            machine_brand_id: parseInt(machineBrandId, 10),
-            weight: parseFloat(weight),
-            width: parseFloat(width),
-            height: parseFloat(height),
-            length: parseFloat(length),
-            weight_box: parseFloat(weightBox),
-            width_box: parseFloat(widthBox),
-            height_box: parseFloat(heightBox),
-            length_box: parseFloat(lengthBox)
+            machine_brand_id: toNullableInt(machineBrandId),
+            weight: toNullableFloat(weight),
+            width: toNullableFloat(width),
+            height: toNullableFloat(height),
+            length: toNullableFloat(length),
+            weight_box: toNullableFloat(weightBox),
+            width_box: toNullableFloat(widthBox),
+            height_box: toNullableFloat(heightBox),
+            length_box: toNullableFloat(lengthBox)
          }
       })
 
@@ -104,19 +104,19 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
          data: {
             model: model.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseFloat(price),
-            stock: parseInt(stock, 10),
+            price: toNullableFloat(price),
+            stock: toNullableInt(stock),
             description,
             long_description: longDescription,
-            machine_brand_id: parseInt(machineBrandId, 10),
-            weight: parseFloat(weight),
-            width: parseFloat(width),
-            height: parseFloat(height),
-            length: parseFloat(length),
-            weight_box: parseFloat(weightBox),
-            width_box: parseFloat(widthBox),
-            height_box: parseFloat(heightBox),
-            length_box: parseFloat(lengthBox)
+            machine_brand_id: toNullableInt(machineBrandId),
+            weight: toNullableFloat(weight),
+            width: toNullableFloat(width),
+            height: toNullableFloat(height),
+            length: toNullableFloat(length),
+            weight_box: toNullableFloat(weightBox),
+            width_box: toNullableFloat(widthBox),
+            height_box: toNullableFloat(heightBox),
+            length_box: toNullableFloat(lengthBox)
          }
       })
 

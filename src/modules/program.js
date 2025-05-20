@@ -2,7 +2,7 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
-const { handleError } = require('../helpers')
+const { handleError, toNullableFloat, toNullableInt } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const program = prisma.program
@@ -55,10 +55,10 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
          data: {
             name: name.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseFloat(price),
-            stock: parseInt(stock, 10),
+            price: toNullableFloat(price),
+            stock: toNullableInt(stock),
             description,
-            program_brand_id: parseInt(programBrandId, 10)
+            program_brand_id: toNullableInt(programBrandId)
          }
       })
 
@@ -90,10 +90,10 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
          data: {
             name: name.toUpperCase().replace(/\s/g, ''),
             visible_name: visibleName,
-            price: parseFloat(price),
-            stock: parseInt(stock, 10),
+            price: toNullableFloat(price),
+            stock: toNullableInt(stock),
             description,
-            program_brand_id: parseInt(programBrandId, 10)
+            program_brand_id: toNullableInt(programBrandId)
          }
       })
 

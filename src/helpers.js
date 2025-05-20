@@ -8,6 +8,28 @@ const handleError = (error, res) => {
    }
 }
 
-const formatDecimal = val => val != null ? val.toFixed(2) : null
+const toNullableFloat = (value) => {
+   if (value === null || value === undefined || value === '') {
+      return null
+   }
+   if (typeof value === 'string') {
+      value = value.replace(',', '.').replace(/[^\d.-]/g, '')
+   }
+   const number = parseFloat(value)
+   return isNaN(number) ? null : number
+}
+   
+const toNullableInt = (value) => {
+   if (value === null || value === undefined || value === '') {
+      return null
+   }
+   if (typeof value === 'string') {
+      value = value.replace(',', '.').replace(/[^\d.-]/g, '')
+   }
+   const number = parseFloat(value)
+   return isNaN(number) ? null : Math.floor(number)
+}
 
-module.exports = { handleError, formatDecimal }
+const formatDecimal = val => val != null ? val.toFixed(2).replace('.', ',') : null
+
+module.exports = { handleError, toNullableFloat, toNullableInt, formatDecimal }
