@@ -60,20 +60,64 @@ router.get('/get-by-user', checkSession, checkPermission(appFunctionId, 1), asyn
    }
 })
 
+router.get('/get-last-by-date', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
+   try {
+      const { currentDateFormatted } = req.query
+      const prefix = currentDateFormatted
+      const prefixAsNumber = parseInt(prefix, 10)
+
+      // Calcular el rango 
+      const lowerBound = prefixAsNumber * 100
+      const upperBound = (prefixAsNumber + 1) * 100 - 1
+
+      // Utilizar el rango en una consulta de Prisma 
+      const results = await quotation.findMany({
+         where: {
+            number: {
+               gte: lowerBound, // mayor o igual al límite inferior 
+               lte: upperBound // menor o igual al límite superior 
+            }
+         },
+         orderBy: {
+            number: 'desc'
+         }
+      })
+
+      // Devolver el último número de cotización o un valor por defecto 
+      const lastQuotationNumber = results.length > 0 ? results[0].number : lowerBound
+
+      res.json(lastQuotationNumber)
+   } catch (error) {
+      handleError(error, res)
+   }
+})
+
 // Post
-router.post('/create', checkSession, checkPermission(appFunctionId, 2), upload.none(), async (req, res) => {
+router.post('/create', checkSession, checkPermission(appFunctionId, 2), upload.single('file'), async (req, res) => {
    try {
       const { quotationNumber, customerId, dealerId, userId, email, altEmail } = req.body
+      
       const createdQuotation = await quotation.create({
          data: {
             number: parseInt(quotationNumber),
             customer_id: parseInt(customerId),
-            dealer_id: parseInt(dealerId),
+            dealer_id: dealerId ? parseInt(dealerId) : null,
             user_id: parseInt(userId),
             email,
-            alt_email: altEmail
+            alt_email: altEmail ? altEmail : null
          }
       })
+
+      if (req.file) {
+         await quotationFile.create({
+            data: {
+               name: req.file.originalname,
+               url: `/uploads/${req.file.filename}`,
+               quotation_number: parseInt(quotationNumber)
+            }
+         })
+      }
+
       res.json(createdQuotation)
    } catch (error) {
       handleError(error, res)

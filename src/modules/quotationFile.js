@@ -14,43 +14,10 @@ const appFunctionId = 6
 router.get('/get-by-number', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { quotationNumber } = req.query
-      const quotationFile = await prisma.quotationFile.findUnique({
+      const fileData = await quotationFile.findUnique({
          where: { quotation_number: parseInt(quotationNumber) }
       })
-      res.json(quotationFile)
-   } catch (error) {
-      handleError(error, res)
-   }
-})
-
-// Devuelve el ultimo nro de cotizacion de esa fecha, 
-router.get('/get-by-date', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
-   try {
-      const { currentDateFormatted } = req.query
-      const prefix = currentDateFormatted
-      const prefixAsNumber = parseInt(prefix, 10)
-
-      // Calcular el rango 
-      const lowerBound = prefixAsNumber * 100
-      const upperBound = (prefixAsNumber + 1) * 100 - 1
-
-      // Utilizar el rango en una consulta de Prisma 
-      const results = await prisma.quotationFile.findMany({
-         where: {
-            quotation_number: {
-               gte: lowerBound, // mayor o igual al límite inferior 
-               lte: upperBound // menor o igual al límite superior 
-            }
-         },
-         orderBy: {
-            quotation_number: 'desc'
-         }
-      })
-
-      // Devolver el último número de cotización o un valor por defecto 
-      const lastQuotationNumber = results.length > 0 ? results[0].quotation_number : lowerBound
-
-      res.json(lastQuotationNumber)
+      res.json(fileData)
    } catch (error) {
       handleError(error, res)
    }
@@ -59,20 +26,9 @@ router.get('/get-by-date', checkSession, checkPermission(appFunctionId, 1), asyn
 // Post
 router.post('/send', checkSession, checkPermission(appFunctionId, 1), upload.single('file'), async (req, res) => {
    try {
-      const quotationNumber = req.body.quotationNumber
+      const { quotationNumber, userFullName, userEmail, userPhone } = req.body
       const emailList = req.body.emails.split(', ')
       const file = req.file
-      const userFullName = req.body.userFullName
-      const userEmail = req.body.userEmail
-      const userPhone = req.body.userPhone
-
-      const savedQuotationFile = await quotationFile.create({
-         data: {
-            name: file.originalname,
-            url: `/uploads/${file.filename}`,
-            quotation_number: parseInt(quotationNumber)
-         }
-      })
 
       let emailText = `Adjuntamos la oferta solicitada.\nAnte cualquier duda puedes hablar con ${userFullName} telefónicamente al ${userPhone}, o bien escribirle un correo a ${userEmail}.\n\nEsperando que sea todo de su interés.\nQuedamos a la espera de sus noticias.\n\nSaluda Atte.\n\nDepartamento Comercial\nMvl: +34 682753010 (MOVIL COMERCIAL).\nwww.grupofb.es\nGrupo FB Maquinaria S.A.\nTLF +34 963 597 199`
 
@@ -103,7 +59,7 @@ router.post('/send', checkSession, checkPermission(appFunctionId, 1), upload.sin
          throw new Error(`No se pudo enviar email a: ${sentEmail.rejected.join(', ')}`)
       }
 
-      res.json(savedQuotationFile)
+      res.json(quotationNumber)
    } catch (error) {
       handleError(error, res)
    }
