@@ -1,4 +1,6 @@
 const { Prisma } = require('@prisma/client')
+const fs = require('fs')
+const path = require('path')
 
 const handleError = (error, res) => {
    if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -6,6 +8,14 @@ const handleError = (error, res) => {
    } else {
       return res.status(500).json({ message: 'Error del servidor', error: error.message })
    }
+}
+
+const deleteFileIfExists = (filePath) => {
+   const fullPath = path.join(__dirname, filePath)
+   if (!fs.existsSync(fullPath)) {
+      throw new Error('No se econtró el archivo a eliminar')
+   }
+   fs.unlinkSync(fullPath)
 }
 
 const toNullableFloat = (value) => {
@@ -32,4 +42,4 @@ const toNullableInt = (value) => {
 
 const formatDecimal = val => val != null ? val.toFixed(2).replace('.', ',') : null
 
-module.exports = { handleError, toNullableFloat, toNullableInt, formatDecimal }
+module.exports = { handleError, deleteFileIfExists, toNullableFloat, toNullableInt, formatDecimal }

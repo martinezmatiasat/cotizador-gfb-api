@@ -2,7 +2,7 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
-const { handleError, toNullableFloat, toNullableInt } = require('../helpers')
+const { handleError, deleteFileIfExists, toNullableFloat, toNullableInt } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const accessory = prisma.accessory
@@ -148,6 +148,8 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
       // Si se ha enviado una nueva imagen, actualizarla
       if (req.file) {
 
+         // Borrar el archivo de la imagen tambien acá
+
          // Primero eliminamos la imagen anterior si existe
          await productImage.deleteMany({
             where: {
@@ -193,12 +195,38 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 })
 
 // Delete
-router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
+/* router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedAccessory = await accessory.delete({
          where: { id: parseInt(id) }
       })
+      res.json(deletedAccessory)
+   } catch (error) {
+      handleError(error, res)
+   }
+}) */
+
+router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async (req, res) => {
+   try {
+      const { id } = req.query
+
+      const accessoryToDelete = await accessory.findUnique({
+         where: { id: parseInt(id) },
+         include: { productImage: true }
+      })
+
+      if (accessoryToDelete?.productImage?.url) {
+         deleteFileIfExists(accessoryToDelete.productImage.url)
+         await productImage.deleteMany({ 
+            where: { accessory: { id: parseInt(id) } } 
+         })
+      }
+
+      const deletedAccessory = await accessory.delete({
+         where: { id: parseInt(id) }
+      })
+
       res.json(deletedAccessory)
    } catch (error) {
       handleError(error, res)

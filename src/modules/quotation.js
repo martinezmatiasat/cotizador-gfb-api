@@ -2,10 +2,8 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
-const { handleError } = require('../helpers')
+const { handleError, deleteFileIfExists } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
-const path = require('path')
-const fs = require('fs')
 const prisma = new PrismaClient()
 const quotation = prisma.quotation
 const quotationFile = prisma.quotationFile
@@ -153,20 +151,13 @@ router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async 
       })
 
       if (!quotationToDelete) {
-         return res.status(404).json({ error: 'Cotización no encontrada' })
+         throw new Error('Cotización no encontrada')
       }
 
       if (quotationToDelete.quotationFile) {
+         deleteFileIfExists(quotationToDelete.quotationFile.url)
          await quotationFile.delete({
             where: { quotation_number: quotationToDelete.number }
-         })
-
-         const filePath = path.join(__dirname, '..', quotationToDelete.quotationFile.url)
-
-         fs.unlink(filePath, (err) => {
-            if (err) {
-               console.error(`Error al eliminar el archivo: ${err.message}`)
-            }
          })
       }
 

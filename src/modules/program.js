@@ -2,7 +2,7 @@ const { Router } = require('express')
 const { PrismaClient } = require('@prisma/client')
 const upload = require('../../multer-config')
 const router = Router()
-const { handleError, toNullableFloat, toNullableInt } = require('../helpers')
+const { handleError, deleteFileIfExists, toNullableFloat, toNullableInt } = require('../helpers')
 const { checkSession, checkPermission } = require('../middlewares')
 const prisma = new PrismaClient()
 const program = prisma.program
@@ -98,6 +98,7 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
       })
 
       if (req.file) {
+         // Borrar el archivo de la imagen tambien acá
          await productImage.deleteMany({
             where: {
                program_id: updatedProgram.id
@@ -119,12 +120,38 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 })
 
 // Delete
-router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
+/* router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedProgram = await program.delete({
          where: { id: parseInt(id) }
       })
+      res.json(deletedProgram)
+   } catch (error) {
+      handleError(error, res)
+   }
+}) */
+
+router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async (req, res) => {
+   try {
+      const { id } = req.query
+
+      const programToDelete = await program.findUnique({
+         where: { id: parseInt(id) },
+         include: { productImage: true }
+      })
+
+      if (programToDelete?.productImage?.url) {
+         deleteFileIfExists(programToDelete.productImage.url)
+         await productImage.deleteMany({ 
+            where: { program: { id: parseInt(id) } } 
+         })
+      }
+
+      const deletedProgram = await program.delete({
+         where: { id: parseInt(id) }
+      })
+
       res.json(deletedProgram)
    } catch (error) {
       handleError(error, res)
