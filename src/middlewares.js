@@ -29,21 +29,31 @@ const checkPermission = (appFunctionId, requiredLevel) => {
       }
 
       try {
-         const userPermission = await prisma.permission.findFirst({
-            where: {
-               user_id: userId,
-               app_function_id: appFunctionId
+         const user = await prisma.user.findUnique({
+            where: { id: userId },
+            include: {
+               profile: {
+                  include: {
+                     permissions: true
+                  }
+               }
             }
          })
 
-         if (!userPermission || userPermission.level < requiredLevel) {
+         if (!user || !user.profile) {
+            return res.status(403).json({ message: 'No tiene perfil asignado.' })
+         }
+
+         const permission = user.profile.permissions.find(p => p.app_function_id === appFunctionId)
+
+         if (!permission || permission.level < requiredLevel) {
             return res.status(403).json({ message: 'No tiene permisos suficientes para acceder a este recurso.' })
          }
 
          next()
       } catch (error) {
          console.error('Error al verificar permisos:', error)
-         return res.status(500).json({ message: 'Error del servidor al verificar permisos.' })
+         return res.status(401).json({ message: 'Error del servidor al verificar permisos.' })
       }
    }
 }

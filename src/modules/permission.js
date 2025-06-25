@@ -12,7 +12,7 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    try {
       const permissions = await permission.findMany({
          include: {
-            user: true,
+            profile: true,
             app_function: true
          }
       })
@@ -22,13 +22,13 @@ router.get('/get', checkSession, checkPermission(1), async (req, res) => {
    }
 })
 
-router.get('/get-by-user', checkSession, checkPermission(1), async (req, res) => {
+router.get('/get-by-profile', checkSession, checkPermission(1), async (req, res) => {
    try {
-      const { userId } = req.query
+      const { profileId } = req.query
       const permissions = await permission.findMany({
-         where: { user_id: parseInt(userId) },
+         where: { profile_id: parseInt(profileId) },
          include: {
-            user: true,
+            profile: true,
             app_function: true
          }
       })
@@ -39,15 +39,6 @@ router.get('/get-by-user', checkSession, checkPermission(1), async (req, res) =>
 })
 
 // Post
-router.post('/create', checkSession, checkPermission(2), async (req, res) => {
-   const { level, roleId, appFunctionId } = req.fields
-   const result = await permission.create({
-      data: {
-         level, roleId, appFunctionId
-      }
-   })
-   res.send(result)
-})
 
 // Patch
 router.patch('/update', checkSession, checkPermission(3), upload.none(), async (req, res) => {
@@ -55,8 +46,8 @@ router.patch('/update', checkSession, checkPermission(3), upload.none(), async (
       const { permissions } = req.body
 
       const permissionUpdates = Object.entries(permissions).map(([id, level]) => ({
-         id: parseInt(id, 10), // ID del permiso
-         level: parseInt(level, 10), // Nivel del permiso
+         id: parseInt(id, 10),
+         level: parseInt(level, 10)
       }))
 
       for (const permission of permissionUpdates) {

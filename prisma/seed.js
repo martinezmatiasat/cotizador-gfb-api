@@ -5,85 +5,86 @@ const bcrypt = require('bcryptjs')
 async function main() {
    const hashedPassword = await bcrypt.hash('123', 10)
 
-   // Crear el usuario Super Admin
-   const adminUser = await prisma.user.upsert({
-      where: { email: 'fernando_d_sanchez@hotmail.com' },
-      update: {},
-      create: {
+   // Crear perfiles
+   const superadminProfile = await prisma.profile.create({
+      data: { name: 'SUPERADMIN' }
+   })
+
+   const adminProfile = await prisma.profile.create({
+      data: { name: 'ADMINISTRADOR' }
+   })
+
+   const admin2Profile = await prisma.profile.create({
+      data: { name: 'ADMINISTRADOR 2' }
+   })
+
+   const basicProfile = await prisma.profile.create({
+      data: { name: 'BÁSICO' }
+   })
+
+   // Crear usuarios y asignarles perfiles
+   await prisma.user.create({
+      data: {
          name: 'Fernando Daniel',
          surname: 'Sánchez',
          phone: '682753010',
          email: 'fernando_d_sanchez@hotmail.com',
-         password: hashedPassword
+         password: hashedPassword,
+         profile: { connect: { id: superadminProfile.id } }
       }
    })
 
-   // Crear un segundo usuario Admin
-   const adminUser2 = await prisma.user.upsert({
-      where: { email: 'fsanchez@brotherie.es' },
-      update: {},
-      create: {
+   await prisma.user.create({
+      data: {
          name: 'Fernando',
          surname: 'Sánchez',
          phone: '682753010',
          email: 'fsanchez@brotherie.es',
-         password: hashedPassword
+         password: hashedPassword,
+         profile: { connect: { id: adminProfile.id } }
       }
    })
 
-   // Definir las secciones de la aplicación
+   // Secciones de la aplicación
    const appFunctions = [
       'Clientes', 'Distribuidores', 'Máquinas', 'Accesorios', 'Programas',
       'Cotizaciones', 'Marcas de máquina', 'Marcas de accesorio',
-      'Marcas de programa', 'Usuarios'
+      'Marcas de programa', 'Usuarios', 'Perfiles'
    ]
 
-   // Crear cada AppFunction y un permiso para cada usuarios
+   // Crear funciones de la app
    for (const func of appFunctions) {
-      const appFunction = await prisma.appFunction.upsert({
-         where: { name: func },
-         update: {},
-         create: { name: func }
+      const appFunction = await prisma.appFunction.create({
+         data: { name: func }
       })
 
-      // Crear permisos para el primer usuario admin
-      const existingPermissionAdmin1 = await prisma.permission.findFirst({
-         where: {
-            user_id: adminUser.id,
-            app_function_id: appFunction.id
-         }
-      })
-
-      if (!existingPermissionAdmin1) {
-         await prisma.permission.create({
-            data: {
-               user_id: adminUser.id,
+      // Permisos para cada perfil
+      await prisma.permission.createMany({
+         data: [
+            {
+               profile_id: superadminProfile.id,
                app_function_id: appFunction.id,
                level: 4
-            }
-         })
-      }
-
-      // Crear permisos para el segundo usuario admin
-      const existingPermissionAdmin2 = await prisma.permission.findFirst({
-         where: {
-            user_id: adminUser2.id,
-            app_function_id: appFunction.id
-         }
-      })
-
-      if (!existingPermissionAdmin2) {
-         await prisma.permission.create({
-            data: {
-               user_id: adminUser2.id,
+            },
+            {
+               profile_id: adminProfile.id,
                app_function_id: appFunction.id,
                level: 1
+            },
+            {
+               profile_id: admin2Profile.id,
+               app_function_id: appFunction.id,
+               level: 1
+            },
+            {
+               profile_id: basicProfile.id,
+               app_function_id: appFunction.id,
+               level: func === 'Cotizaciones' ? 1 : 0
             }
-         })
-      }
+         ]
+      })
    }
 }
-
 
 main()
    .catch((error) => {

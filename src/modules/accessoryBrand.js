@@ -21,10 +21,10 @@ router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req,
 router.get('/get-by-name', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { name } = req.query
-      const accessoryBrand = await prisma.accessoryBrand.findUnique({
+      const accessoryBrandData = await accessoryBrand.findUnique({
          where: { name: name }
       })
-      res.json(accessoryBrand)
+      res.json(accessoryBrandData)
    } catch (error) {
       handleError(error, res)
    }
@@ -33,10 +33,10 @@ router.get('/get-by-name', checkSession,  checkPermission(appFunctionId, 1), asy
 router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
-      const accessoryBrand = await prisma.accessoryBrand.findUnique({
+      const accessoryBrandData = await accessoryBrand.findUnique({
          where: { id: parseInt(id) }
       })
-      res.json(accessoryBrand)
+      res.json(accessoryBrandData)
    } catch (error) {
       handleError(error, res)
    }

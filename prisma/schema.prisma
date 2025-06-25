@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-   provider = "mysql"
+   provider = "mysql" // El motor debe ser InnoDB, no MyISAM, de lo contrario no funcionarán las relaciones
    url      = env("DATABASE_URL")
 }
 
@@ -160,9 +160,17 @@ model User {
    phone                String?           @db.VarChar(40)
    email                String            @unique @db.VarChar(40)
    password             String            @db.VarChar(255)
-   permissions          Permission[]
+   profile              Profile           @relation(fields: [profile_id], references: [id], onDelete: Restrict)
+   profile_id           Int
    quotations           Quotation[]
    customer             Customer[]
+}
+
+model Profile {
+   id                   Int               @id @default(autoincrement())
+   name                 String            @unique @db.VarChar(40)
+   permissions          Permission[]
+   users                User[]
 }
 
 model AppFunction {
@@ -173,8 +181,8 @@ model AppFunction {
 
 model Permission {
    id                   Int               @id @default(autoincrement())
-   user                 User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
-   user_id              Int
+   profile              Profile           @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+   profile_id           Int
    app_function         AppFunction       @relation(fields: [app_function_id], references: [id], onDelete: Cascade)
    app_function_id      Int
    level                Int               @default(0) // 0: none, 1: read, 2: create, 3: update, 4: delete

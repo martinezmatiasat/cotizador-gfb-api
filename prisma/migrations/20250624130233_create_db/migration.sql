@@ -177,8 +177,18 @@ CREATE TABLE `User` (
     `phone` VARCHAR(40) NULL,
     `email` VARCHAR(40) NOT NULL,
     `password` VARCHAR(255) NOT NULL,
+    `profile_id` INTEGER NOT NULL,
 
     UNIQUE INDEX `User_email_key`(`email`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Profile` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(40) NOT NULL,
+
+    UNIQUE INDEX `Profile_name_key`(`name`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -194,7 +204,7 @@ CREATE TABLE `AppFunction` (
 -- CreateTable
 CREATE TABLE `Permission` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `user_id` INTEGER NOT NULL,
+    `profile_id` INTEGER NOT NULL,
     `app_function_id` INTEGER NOT NULL,
     `level` INTEGER NOT NULL DEFAULT 0,
 
@@ -241,7 +251,10 @@ ALTER TABLE `QuotationFile` ADD CONSTRAINT `QuotationFile_quotation_number_fkey`
 ALTER TABLE `Customer` ADD CONSTRAINT `Customer_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Permission` ADD CONSTRAINT `Permission_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `User` ADD CONSTRAINT `User_profile_id_fkey` FOREIGN KEY (`profile_id`) REFERENCES `Profile`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Permission` ADD CONSTRAINT `Permission_profile_id_fkey` FOREIGN KEY (`profile_id`) REFERENCES `Profile`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Permission` ADD CONSTRAINT `Permission_app_function_id_fkey` FOREIGN KEY (`app_function_id`) REFERENCES `AppFunction`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

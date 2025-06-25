@@ -143,18 +143,6 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 })
 
 // Delete
-/* router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
-   try {
-      const { id } = req.query
-      const deletedMachine = await machine.delete({
-         where: { id: parseInt(id) }
-      })
-      res.json(deletedMachine)
-   } catch (error) {
-      handleError(error, res)
-   }
-}) */
-
 router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
@@ -166,9 +154,6 @@ router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async 
 
       if (machineToDelete?.productImage?.url) {
          deleteFileIfExists(machineToDelete.productImage.url)
-         await productImage.deleteMany({ 
-            where: { machine: { id: parseInt(id) } } 
-         })
       }
 
       const deletedMachine = await machine.delete({
