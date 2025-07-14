@@ -98,11 +98,14 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
       })
 
       if (req.file) {
-         // Borrar el archivo de la imagen tambien acá
+         const oldImage = await productImage.findFirst({
+            where: { accessory_id: updatedProgram.id }
+         })
+         if (oldImage?.url) {
+            deleteFileIfExists(oldImage.url)
+         }
          await productImage.deleteMany({
-            where: {
-               program_id: updatedProgram.id
-            }
+            where: { program_id: updatedProgram.id }
          })
          await productImage.create({
             data: {

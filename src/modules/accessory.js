@@ -109,7 +109,7 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
          })
       }
 
-      // Guardar registro en tabla compatibility con id de accesorio guardado e id de maquina seleccionada
+      // Guardar registro en tabla compatibility con id de accesorio e id de maquina
       for (const machineId of machineIds) {
          await compatibility.create({
             data: {
@@ -145,19 +145,17 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
          }
       })
 
-      // Si se ha enviado una nueva imagen, actualizarla
+      // Si se ha enviado una imagen, borrar la anterior y guardar la nueva
       if (req.file) {
-
-         // Borrar el archivo de la imagen tambien acá
-
-         // Primero eliminamos la imagen anterior si existe
-         await productImage.deleteMany({
-            where: {
-               accessory_id: updatedAccessory.id
-            }
+         const oldImage = await productImage.findFirst({
+            where: { accessory_id: updatedAccessory.id }
          })
-
-         // Luego creamos la nueva imagen
+         if (oldImage?.url) {
+            deleteFileIfExists(oldImage.url)
+         }
+         await productImage.deleteMany({
+            where: { accessory_id: updatedAccessory.id }
+         })
          await productImage.create({
             data: {
                name: req.file.originalname,
@@ -167,17 +165,13 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
          })
       }
 
-      // Actualizar la tabla de compatibilidad
+      // Si se han enviado compatibilidades, borrar las anteriores y guardar las nuevas
       if (machineIds) {
-         
-         // Primero eliminamos las compatibilidades anteriores
          await compatibility.deleteMany({
             where: {
                accessory_id: updatedAccessory.id
             }
          })
-
-         // Luego creamos las nuevas compatibilidades
          for (const machineId of machineIds) {
             await compatibility.create({
                data: {
