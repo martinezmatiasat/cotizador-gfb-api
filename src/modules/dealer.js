@@ -9,10 +9,21 @@ const dealer            = prisma.dealer
 const appFunctionId = 2
 
 // Get
-router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const dealers = await dealer.findMany()
-      res.json(dealers)
+      const processedDealers = dealers.map(d => {
+         const categories = []
+         if (d.is_dsm) categories.push('DSM')
+         if (d.is_ipm) categories.push('IPM')
+         if (d.is_emb) categories.push('EMB')
+         if (d.is_ism) categories.push('ISM')
+         return {
+            ...d,
+            categories: categories.join(' ')
+         }
+      })
+      res.json(processedDealers)
    } catch (error) {
       handleError(error, res)
    }

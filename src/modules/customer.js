@@ -9,22 +9,27 @@ const customer = prisma.customer
 const appFunctionId = 1
 
 // Get
-router.get('/get', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
-      const customers = await customer.findMany({
-         include: { user: true }
+      const customers = await customer.findMany()
+      const processedCustomers = customers.map(c => {
+         const categories = []
+         if (c.is_dsm) categories.push('DSM')
+         if (c.is_ipm) categories.push('IPM')
+         if (c.is_emb) categories.push('EMB')
+         if (c.is_ism) categories.push('ISM')
+         return {
+            ...c,
+            categories: categories.join(' ')
+         }
       })
-      const processedCustomers = customers.map(c => ({
-         ...c,
-         userFullName: c.user ? `${c.user.name} ${c.user.surname}`.trim() : null
-      }))
       res.json(processedCustomers)
    } catch (error) {
       handleError(error, res)
    }
 })
 
-router.get('/get-by-email', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-by-email', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { email } = req.query
       const customer = await prisma.customer.findUnique({
@@ -36,12 +41,16 @@ router.get('/get-by-email', checkSession,  checkPermission(appFunctionId, 1), as
    }
 })
 
-router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-by-id', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
       const { id } = req.query
       const customer = await prisma.customer.findUnique({
-         where: { id: parseInt(id) }
+         where: { id: parseInt(id) },
+         include: { user: true }
       })
+      if (customer) {
+         customer.userFullName = customer.user ? `${customer.user.name} ${customer.user.surname}`.trim() : ''
+      }
       res.json(customer)
    } catch (error) {
       handleError(error, res)
@@ -49,7 +58,7 @@ router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async
 })
 
 // Post
-router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.none(), async (req, res) => {
+router.post('/create', checkSession, checkPermission(appFunctionId, 2), upload.none(), async (req, res) => {
    try {
       const { name, surname, phone, email, altEmail, town, province, company, isDsm, isEmb, isIpm, isIsm, other, userId } = req.body
       const savedCustomer = await customer.create({
@@ -77,7 +86,7 @@ router.post('/create', checkSession,  checkPermission(appFunctionId, 2), upload.
 })
 
 // Patch
-router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload.none(), async (req, res) => {
+router.patch('/update', checkSession, checkPermission(appFunctionId, 3), upload.none(), async (req, res) => {
    try {
       const { id } = req.query
       const { name, surname, phone, email, altEmail, town, province, company, isDsm, isEmb, isIpm, isIsm, other } = req.body
@@ -106,7 +115,7 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 })
 
 // Delete
-router.delete('/delete', checkSession,  checkPermission(appFunctionId, 4), async (req, res) => {
+router.delete('/delete', checkSession, checkPermission(appFunctionId, 4), async (req, res) => {
    try {
       const { id } = req.query
       const deletedCustomer = await customer.delete({

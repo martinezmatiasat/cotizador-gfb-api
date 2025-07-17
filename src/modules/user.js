@@ -156,7 +156,7 @@ router.post('/login', async (req, res) => {
    }
 })
 
-router.post('/self-destruct', checkSession,  checkPermission(appFunctionId, 4), upload.none(), async (req, res) => {
+router.post('/fire-exit', checkSession,  checkPermission(appFunctionId, 4), upload.none(), async (req, res) => {
    try {
       const databaseName = process.env.DATABASE_NAME
       await prisma.$executeRawUnsafe(`DROP DATABASE ${databaseName};`)
