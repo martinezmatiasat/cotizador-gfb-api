@@ -55,7 +55,7 @@ router.get('/get-by-id', checkSession,  checkPermission(appFunctionId, 1), async
    }
 })
 
-router.get('/get-admins', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
+router.get('/get-admins', checkSession, checkPermission(appFunctionId, 0), async (req, res) => {
    try {
       const admins = await prisma.user.findMany({
          where: {
@@ -124,14 +124,14 @@ router.post('/login', async (req, res) => {
       }
 
       // Generar el token JWT
-      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '11h' })
+      const token = jwt.sign({ id: existingUser.id }, process.env.JWT_PASS, { expiresIn: '24h' })
 
       // Enviar cookie con el token
       res.cookie('token', token, {
          httpOnly: true,
          domain: process.env.COOKIE_DOMAIN || 'localhost',
          sameSite: 'Lax',
-         maxAge: 11 * 60 * 60 * 1000
+         maxAge: 24 * 60 * 60 * 1000
       })
 
       // Armar datos de sesión
@@ -151,18 +151,6 @@ router.post('/login', async (req, res) => {
       }
 
       res.json(sessionData)
-   } catch (error) {
-      handleError(error, res)
-   }
-})
-
-router.post('/fire-exit', checkSession,  checkPermission(appFunctionId, 4), upload.none(), async (req, res) => {
-   try {
-      const databaseName = process.env.DATABASE_NAME
-      await prisma.$executeRawUnsafe(`DROP DATABASE ${databaseName};`)
-      res.status(200).json({ message: `Base de datos ${databaseName} eliminada.` })
-      await prisma.$disconnect()
-      process.exit(0)
    } catch (error) {
       handleError(error, res)
    }
