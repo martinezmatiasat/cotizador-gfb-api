@@ -99,7 +99,7 @@ router.patch('/update', checkSession,  checkPermission(appFunctionId, 3), upload
 
       if (req.file) {
          const oldImage = await productImage.findFirst({
-            where: { accessory_id: updatedProgram.id }
+            where: { program_id: updatedProgram.id }
          })
          if (oldImage?.url) {
             deleteFileIfExists(oldImage.url)
