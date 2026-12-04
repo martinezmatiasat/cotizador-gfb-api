@@ -10,6 +10,21 @@ const nodemailer = require('nodemailer')
 const fs = require('fs')
 const appFunctionId = 6
 
+// Transporter SMTP configurado desde variables de entorno (.env)
+const smtpConfigured = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+const transporter = smtpConfigured
+   ? nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: parseInt(process.env.SMTP_PORT || '587', 10),
+        secure: process.env.SMTP_SECURE === 'true', // true solo para puerto 465
+        auth: {
+           user: process.env.SMTP_USER,
+           pass: process.env.SMTP_PASS
+        }
+     })
+   : null
+const mailFrom = process.env.SMTP_FROM || process.env.SMTP_USER
+
 // Get
 router.get('/get-by-number', checkSession, checkPermission(appFunctionId, 1), async (req, res) => {
    try {
@@ -30,20 +45,14 @@ router.post('/send', checkSession, checkPermission(appFunctionId, 1), upload.sin
       const emailList = req.body.emails.split(', ')
       const file = req.file
 
+      if (!smtpConfigured) {
+         return res.status(500).json({ message: 'El servicio de correo no está configurado.' })
+      }
+
       let emailText = `Adjuntamos la oferta solicitada.\nAnte cualquier duda puedes hablar con ${userFullName} telefónicamente al ${userPhone}, o bien escribirle un correo a ${userEmail}.\n\nEsperando que sea todo de su interés.\nQuedamos a la espera de sus noticias.\n\nSaluda Atte.\n\nDepartamento Comercial\nwww.grupofb.es\nGrupo FB Maquinaria S.A.\nTLF +34 963 597 199`
 
-      const transporter = nodemailer.createTransport({
-         host: 'smtp.office365.com',
-         port: 587,
-         secure: false, // Cambiar a true solo si se usa el puerto 465
-         auth: {
-            user: 'ofertas@brotherie.es',
-            pass: '2028Maquinaria#' // Contraseña o contraseña de aplicación
-         }
-      })
-
       const sentEmail = await transporter.sendMail({
-         from: 'ofertas@brotherie.es',
+         from: mailFrom,
          to: emailList,
          subject: `Cotización ${quotationNumber}`,
          text: emailText,
